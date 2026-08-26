@@ -53,8 +53,9 @@ Both component signatures are computed over the **same** message preceded by a
 domain-separating prefix (the composite OID and a fixed label), so a component
 signature lifted from a composite cannot be replayed as a stand-alone
 single-algorithm signature, and vice versa. Verification requires *both*
-components to validate — this is the property the PoC models with
-`composite_verify(..., require_pq=True)`.
+components to validate — this is the property `composite_verify` models. There
+is no parameter to relax it: an earlier `require_pq` flag was removed rather
+than defaulted, so no caller can reintroduce a classical-only path.
 
 ## 4. Certificate signed by a composite CA
 
@@ -76,8 +77,9 @@ Two independent barriers:
 
 **(a) Composite unforgeability.** A composite signature is
 EUF-CMA secure if *at least one* component is EUF-CMA secure (the standard
-result for the "verify-both" combiner with domain separation). For `V` with
-`require_pq=True`, a forged composite must include a valid ML-DSA-65 signature.
+result for the "verify-both" combiner with domain separation). Because `V`
+always requires both halves, a forged composite must include a valid ML-DSA-65
+signature.
 Against a purely classical adversary, ML-DSA holds, so no forgery exists.
 Against a quantum adversary, ECDSA holds, so still no forgery. Stripping the PQ
 component yields a structurally invalid composite — `V` rejects it.

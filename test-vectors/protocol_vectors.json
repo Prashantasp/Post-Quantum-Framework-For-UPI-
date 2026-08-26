@@ -1,0 +1,249 @@
+{
+  "version": "UPI-PQ/2.0",
+  "generated_by": "scripts/generate_test_vectors.py",
+  "note": "Byte-exact expectations shared by the Python and TypeScript implementations.",
+  "canonical": [
+    {
+      "name": "bind/PQ-UPI-HYBRID-01/default_caps",
+      "kind": "bind",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-01",
+        "device_id": "dev-1234",
+        "vpa": "alice@psp",
+        "device_verify_public_b64": "AQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQ=",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": true,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDEAAAAKVVBJLVBRLzIuMAAAAAhkZXYtMTIzNAAAAAlhbGljZUBwc3AAAAAgAQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQAAAADMTEx"
+    },
+    {
+      "name": "pay/PQ-UPI-HYBRID-01/default_caps",
+      "kind": "pay",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-01",
+        "txn_id": "txn-abc123",
+        "device_id": "dev-1234",
+        "payer_vpa": "alice@psp",
+        "payee_vpa": "bob@psp",
+        "amount_paise": 50000,
+        "ts": "2026-01-01T00:00:00+00:00",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": true,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDEAAAAKVVBJLVBRLzIuMAAAAAp0eG4tYWJjMTIzAAAACGRldi0xMjM0AAAACWFsaWNlQHBzcAAAAAdib2JAcHNwAAAABTUwMDAwAAAAGTIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAAAAADMTEx"
+    },
+    {
+      "name": "bind/PQ-UPI-HYBRID-01/mixed_caps",
+      "kind": "bind",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-01",
+        "device_id": "dev-1234",
+        "vpa": "alice@psp",
+        "device_verify_public_b64": "AQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQ=",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": false,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDEAAAAKVVBJLVBRLzIuMAAAAAhkZXYtMTIzNAAAAAlhbGljZUBwc3AAAAAgAQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQAAAADMTAx"
+    },
+    {
+      "name": "pay/PQ-UPI-HYBRID-01/mixed_caps",
+      "kind": "pay",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-01",
+        "txn_id": "txn-abc123",
+        "device_id": "dev-1234",
+        "payer_vpa": "alice@psp",
+        "payee_vpa": "bob@psp",
+        "amount_paise": 50000,
+        "ts": "2026-01-01T00:00:00+00:00",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": false,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDEAAAAKVVBJLVBRLzIuMAAAAAp0eG4tYWJjMTIzAAAACGRldi0xMjM0AAAACWFsaWNlQHBzcAAAAAdib2JAcHNwAAAABTUwMDAwAAAAGTIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAAAAADMTAx"
+    },
+    {
+      "name": "bind/PQ-UPI-HYBRID-02/default_caps",
+      "kind": "bind",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-02",
+        "device_id": "dev-1234",
+        "vpa": "alice@psp",
+        "device_verify_public_b64": "AQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQ=",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": true,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDIAAAAKVVBJLVBRLzIuMAAAAAhkZXYtMTIzNAAAAAlhbGljZUBwc3AAAAAgAQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQAAAADMTEx"
+    },
+    {
+      "name": "pay/PQ-UPI-HYBRID-02/default_caps",
+      "kind": "pay",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-02",
+        "txn_id": "txn-abc123",
+        "device_id": "dev-1234",
+        "payer_vpa": "alice@psp",
+        "payee_vpa": "bob@psp",
+        "amount_paise": 50000,
+        "ts": "2026-01-01T00:00:00+00:00",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": true,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDIAAAAKVVBJLVBRLzIuMAAAAAp0eG4tYWJjMTIzAAAACGRldi0xMjM0AAAACWFsaWNlQHBzcAAAAAdib2JAcHNwAAAABTUwMDAwAAAAGTIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAAAAADMTEx"
+    },
+    {
+      "name": "bind/PQ-UPI-HYBRID-02/mixed_caps",
+      "kind": "bind",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-02",
+        "device_id": "dev-1234",
+        "vpa": "alice@psp",
+        "device_verify_public_b64": "AQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQ=",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": false,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDIAAAAKVVBJLVBRLzIuMAAAAAhkZXYtMTIzNAAAAAlhbGljZUBwc3AAAAAgAQIDBAECAwQBAgMEAQIDBAECAwQBAgMEAQIDBAECAwQAAAADMTAx"
+    },
+    {
+      "name": "pay/PQ-UPI-HYBRID-02/mixed_caps",
+      "kind": "pay",
+      "inputs": {
+        "suite_id": "PQ-UPI-HYBRID-02",
+        "txn_id": "txn-abc123",
+        "device_id": "dev-1234",
+        "payer_vpa": "alice@psp",
+        "payee_vpa": "bob@psp",
+        "amount_paise": 50000,
+        "ts": "2026-01-01T00:00:00+00:00",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": false,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAEFBRLVVQSS1IWUJSSUQtMDIAAAAKVVBJLVBRLzIuMAAAAAp0eG4tYWJjMTIzAAAACGRldi0xMjM0AAAACWFsaWNlQHBzcAAAAAdib2JAcHNwAAAABTUwMDAwAAAAGTIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAAAAADMTAx"
+    },
+    {
+      "name": "pay/field-boundary/left",
+      "kind": "pay",
+      "inputs": {
+        "suite_id": "S",
+        "txn_id": "t1",
+        "device_id": "d1",
+        "payer_vpa": "ab@psp",
+        "payee_vpa": "c@psp",
+        "amount_paise": 100,
+        "ts": "2026-01-01T00:00:00+00:00",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": true,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAAVMAAAAKVVBJLVBRLzIuMAAAAAJ0MQAAAAJkMQAAAAZhYkBwc3AAAAAFY0Bwc3AAAAADMTAwAAAAGTIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAAAAADMTEx"
+    },
+    {
+      "name": "pay/field-boundary/right",
+      "kind": "pay",
+      "inputs": {
+        "suite_id": "S",
+        "txn_id": "t1",
+        "device_id": "d1",
+        "payer_vpa": "a@psp",
+        "payee_vpa": "bc@psp",
+        "amount_paise": 100,
+        "ts": "2026-01-01T00:00:00+00:00",
+        "caps": {
+          "classical": true,
+          "hybrid_kem": true,
+          "composite_sig": true
+        }
+      },
+      "expected_b64": "AAAAAVMAAAAKVVBJLVBRLzIuMAAAAAJ0MQAAAAJkMQAAAAVhQHBzcAAAAAZiY0Bwc3AAAAADMTAwAAAAGTIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAAAAADMTEx"
+    }
+  ],
+  "suite_binding": [
+    {
+      "suite_id": "PQ-UPI-HYBRID-01",
+      "domain": "PQ-UPI/BIND/v2",
+      "transcript_b64": "dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "signature_message_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvQklORC92Mnx0cmFuc2NyaXB0LXVuZGVyLXRlc3Q=",
+      "hkdf_info_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvQklORC92Mnx0cmFuc2NyaXB0LXVuZGVyLXRlc3Q="
+    },
+    {
+      "suite_id": "PQ-UPI-HYBRID-01",
+      "domain": "PQ-UPI/PAY/v2",
+      "transcript_b64": "dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "signature_message_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvUEFZL3YyfHRyYW5zY3JpcHQtdW5kZXItdGVzdA==",
+      "hkdf_info_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvUEFZL3YyfHRyYW5zY3JpcHQtdW5kZXItdGVzdA=="
+    },
+    {
+      "suite_id": "PQ-UPI-HYBRID-01",
+      "domain": "PQ-UPI/KEY-ESTABLISHMENT/v2",
+      "transcript_b64": "dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "signature_message_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvS0VZLUVTVEFCTElTSE1FTlQvdjJ8dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "hkdf_info_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvS0VZLUVTVEFCTElTSE1FTlQvdjJ8dHJhbnNjcmlwdC11bmRlci10ZXN0"
+    },
+    {
+      "suite_id": "PQ-UPI-HYBRID-02",
+      "domain": "PQ-UPI/BIND/v2",
+      "transcript_b64": "dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "signature_message_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvQklORC92Mnx0cmFuc2NyaXB0LXVuZGVyLXRlc3Q=",
+      "hkdf_info_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvQklORC92Mnx0cmFuc2NyaXB0LXVuZGVyLXRlc3Q="
+    },
+    {
+      "suite_id": "PQ-UPI-HYBRID-02",
+      "domain": "PQ-UPI/PAY/v2",
+      "transcript_b64": "dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "signature_message_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvUEFZL3YyfHRyYW5zY3JpcHQtdW5kZXItdGVzdA==",
+      "hkdf_info_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvUEFZL3YyfHRyYW5zY3JpcHQtdW5kZXItdGVzdA=="
+    },
+    {
+      "suite_id": "PQ-UPI-HYBRID-02",
+      "domain": "PQ-UPI/KEY-ESTABLISHMENT/v2",
+      "transcript_b64": "dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "signature_message_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvS0VZLUVTVEFCTElTSE1FTlQvdjJ8dHJhbnNjcmlwdC11bmRlci10ZXN0",
+      "hkdf_info_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvS0VZLUVTVEFCTElTSE1FTlQvdjJ8dHJhbnNjcmlwdC11bmRlci10ZXN0"
+    }
+  ],
+  "hkdf": [
+    {
+      "ss_classical_b64": "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE=",
+      "ss_pq_b64": "QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI=",
+      "info_b64": "UFEtVVBJLUhZQlJJRC0wMXxQUS1VUEkvS0VZLUVTVEFCTElTSE1FTlQvdjJ8dHJhbnNjcmlwdA==",
+      "okm_b64": "oFjbqxaeQr9NfZDuH_miPaf00y9NAKrWteH4a92ZKvo="
+    },
+    {
+      "ss_classical_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "ss_pq_b64": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+      "info_b64": "UFEtVVBJLUhZQlJJRC0wMnxQUS1VUEkvQklORC92Mnx4",
+      "okm_b64": "YIaTLx73OEQPjYs1WNl8AuWLPOQ-ajC4PbE69thEwKM="
+    },
+    {
+      "ss_classical_b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "ss_pq_b64": "__________________________________________8=",
+      "info_b64": "",
+      "okm_b64": "OTDRf_eBAkAH6RjJURjIQg1v0NMxPxefGH03TPJ4a9c="
+    }
+  ]
+}

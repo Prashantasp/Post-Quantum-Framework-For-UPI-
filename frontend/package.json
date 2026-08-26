@@ -5,19 +5,23 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "verify:vectors": "tsx scripts/verify_ts.ts",
+    "verify:e2e": "tsx scripts/e2e_browser_sim.ts"
   },
   "dependencies": {
+    "@noble/curves": "^1.4.0",
+    "@noble/hashes": "^1.4.0",
+    "@noble/post-quantum": "^0.2.0",
     "next": "^14.2.0",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0",
-    "@noble/post-quantum": "^0.2.0",
-    "@noble/curves": "^1.4.0",
-    "@noble/hashes": "^1.4.0"
+    "react-dom": "^18.3.0"
   },
   "devDependencies": {
-    "typescript": "^5.4.0",
+    "@types/node": "^20.12.0",
     "@types/react": "^18.3.0",
-    "@types/node": "^20.12.0"
+    "tsx": "^4.23.12",
+    "typescript": "^5.4.0"
   }
 }

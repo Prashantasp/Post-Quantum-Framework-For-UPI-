@@ -1,9 +1,21 @@
-venv/
-.env
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+.winvenv/
+.pytest_cache/
+.env
+
+# Node
 node_modules/
 .next/
 dist/
 build/
+next-env.d.ts
+
+# OS
 .DS_Store
+
+# build artefacts
+tsconfig.tsbuildinfo

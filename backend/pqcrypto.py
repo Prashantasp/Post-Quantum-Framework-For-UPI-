@@ -1,241 +1,332 @@
+"""Composite signatures, hybrid key establishment, and credential wrapping.
+
+Design rules enforced here:
+
+* **Strict parsing.** Every wire structure must be consumed exactly. Trailing
+  bytes are a parse error, so signatures and public keys are non-malleable.
+* **No PQ-optional path.** A composite signature is valid only when *both* the
+  classical and the post-quantum half verify. There is no flag to skip one.
+* **Everything is domain-separated.** Signatures and KDF invocations are bound
+  to (suite_id, domain, transcript); a value produced for one context can never
+  be replayed into another.
+"""
 
 from __future__ import annotations
 
 import os
 import struct
 from dataclasses import dataclass
+from typing import Iterable
 
-import oqs
-from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives.asymmetric.x25519 import (
-    X25519PrivateKey,
-    X25519PublicKey,
-)
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-# --------------------------------------------------------------------------- #
-# Algorithm selection (NIST Category 3). Fall back to pre-FIPS names for older
-# liboqs builds so the PoC runs regardless of the installed liboqs version.
-# --------------------------------------------------------------------------- #
+from crypto_provider import CryptoProvider, key_fingerprint
 
-
-def _resolve(preferred: str, fallback: str, available) -> str:
-    if preferred in available:
-        return preferred
-    if fallback in available:
-        return fallback
-    raise RuntimeError(
-        f"Neither {preferred!r} nor {fallback!r} is enabled in this liboqs build. "
-        f"Available: {sorted(available)}"
-    )
+# Hard ceiling on any single length-prefixed field. Prevents a 4-byte header
+# from causing a multi-gigabyte allocation attempt.
+MAX_FIELD_LEN = 1 << 20  # 1 MiB
 
 
-KEM_ALG = _resolve("ML-KEM-768", "Kyber768", oqs.get_enabled_kem_mechanisms())
-SIG_ALG = _resolve("ML-DSA-65", "Dilithium3", oqs.get_enabled_sig_mechanisms())
-
-HKDF_INFO_PREFIX = b"UPI-PQ-v1|"
-AES_KEY_LEN = 32  # AES-256
+class WireFormatError(ValueError):
+    """Malformed length-prefixed encoding."""
 
 
 # --------------------------------------------------------------------------- #
-# Length-prefixed wire helpers (big-endian u32 length, then payload).
+# Length-prefixed wire helpers
 # --------------------------------------------------------------------------- #
 
 
 def _lp(b: bytes) -> bytes:
+    if len(b) > MAX_FIELD_LEN:
+        raise WireFormatError("field exceeds maximum length")
     return struct.pack(">I", len(b)) + b
 
 
 def _read_lp(buf: bytes, off: int) -> tuple[bytes, int]:
+    if off + 4 > len(buf):
+        raise WireFormatError("buffer too short to read length prefix")
     (n,) = struct.unpack_from(">I", buf, off)
+    if n > MAX_FIELD_LEN:
+        raise WireFormatError("declared field length exceeds maximum")
     off += 4
+    if off + n > len(buf):
+        raise WireFormatError("buffer too short for payload")
     return buf[off : off + n], off + n
 
 
-# --------------------------------------------------------------------------- #
-# Hybrid KEM combiner.
-# --------------------------------------------------------------------------- #
-
-
-def hybrid_combine(ss_classical: bytes, ss_pq: bytes, transcript: bytes) -> bytes:
-    """Derive a 32-byte AEAD key from both shared secrets, transcript-bound."""
-    return HKDF(
-        algorithm=hashes.SHA384(),
-        length=AES_KEY_LEN,
-        salt=b"",
-        info=HKDF_INFO_PREFIX + transcript,
-    ).derive(ss_classical + ss_pq)
+def _parse_exact(buf: bytes, count: int) -> list[bytes]:
+    """Read exactly ``count`` length-prefixed fields and require full consumption."""
+    out: list[bytes] = []
+    off = 0
+    for _ in range(count):
+        field, off = _read_lp(buf, off)
+        out.append(field)
+    if off != len(buf):
+        raise WireFormatError("trailing bytes after final field")
+    return out
 
 
 # --------------------------------------------------------------------------- #
-# Hybrid KEM keys.
+# Crypto suites
+# --------------------------------------------------------------------------- #
+
+
+@dataclass(frozen=True)
+class CryptoSuite:
+    """A named, fully specified algorithm set.
+
+    The suite identifier is prepended to every signed message and every KDF
+    info string, so a transcript signed under one suite cannot be reinterpreted
+    under another. This is what makes downgrade detectable rather than silent.
+    """
+
+    suite_id: str
+    kem_alg: str
+    sig_alg: str
+    #: Legacy suites keep the pre-v2 binding format for interop testing only.
+    is_legacy: bool = False
+    #: Disabled suites can be named but never negotiated.
+    enabled: bool = True
+
+    @property
+    def kdf_hash(self):
+        return hashes.SHA384()
+
+    def bind_signature_message(self, domain_separator: str, transcript: bytes) -> bytes:
+        if self.is_legacy:
+            return transcript
+        return f"{self.suite_id}|{domain_separator}|".encode("utf-8") + transcript
+
+    def bind_hkdf_info(self, domain_separator: str, transcript: bytes) -> bytes:
+        if self.is_legacy:
+            return b"UPI-PQ-v1|" + transcript
+        return f"{self.suite_id}|{domain_separator}|".encode("utf-8") + transcript
+
+    def describe(self) -> dict:
+        return {
+            "suite_id": self.suite_id,
+            "kem": f"X25519 + {self.kem_alg}",
+            "sig": f"ECDSA-P256 + {self.sig_alg}",
+            "kdf": "HKDF-SHA384",
+            "aead": "AES-256-GCM",
+            "post_quantum": not self.is_legacy,
+        }
+
+
+#: NIST level 3 hybrid. The default for all new bindings.
+PQ_UPI_HYBRID_01 = CryptoSuite(
+    suite_id="PQ-UPI-HYBRID-01", kem_alg="ML-KEM-768", sig_alg="ML-DSA-65"
+)
+
+#: NIST level 5 hybrid. Demonstrates that suite negotiation is real: the same
+#: protocol carries a stronger parameter set with no code changes.
+PQ_UPI_HYBRID_02 = CryptoSuite(
+    suite_id="PQ-UPI-HYBRID-02", kem_alg="ML-KEM-1024", sig_alg="ML-DSA-87"
+)
+
+#: Retained so the downgrade tests have something to downgrade *to*. Disabled by
+#: default: it can be named, but `get_suite` refuses to return it for use.
+LEGACY_POC_V1 = CryptoSuite(
+    suite_id="LEGACY_POC_V1",
+    kem_alg="ML-KEM-768",
+    sig_alg="ML-DSA-65",
+    is_legacy=True,
+    enabled=False,
+)
+
+_SUITES = {s.suite_id: s for s in (PQ_UPI_HYBRID_01, PQ_UPI_HYBRID_02, LEGACY_POC_V1)}
+
+DEFAULT_SUITE_ID = PQ_UPI_HYBRID_01.suite_id
+
+
+class SuiteNotAcceptable(ValueError):
+    """Suite is unknown, or known but not permitted by policy."""
+
+
+def get_suite(suite_id: str, *, allow_disabled: bool = False) -> CryptoSuite:
+    """Resolve a suite identifier, rejecting anything policy does not allow."""
+    suite = _SUITES.get(suite_id)
+    if suite is None:
+        raise SuiteNotAcceptable(f"unknown crypto suite: {suite_id!r}")
+    if not suite.enabled and not allow_disabled:
+        raise SuiteNotAcceptable(f"crypto suite is disabled by policy: {suite_id!r}")
+    return suite
+
+
+def enabled_suites() -> list[CryptoSuite]:
+    return [s for s in _SUITES.values() if s.enabled]
+
+
+# --------------------------------------------------------------------------- #
+# Hybrid KEM
 # --------------------------------------------------------------------------- #
 
 
 @dataclass(frozen=True)
 class HybridKEMPublicKey:
-    x25519: bytes  # 32 raw bytes
-    mlkem: bytes  # ML-KEM-768 public key (1184 bytes)
+    x25519: bytes
+    mlkem: bytes
 
     def to_bytes(self) -> bytes:
         return _lp(self.x25519) + _lp(self.mlkem)
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "HybridKEMPublicKey":
-        x, off = _read_lp(data, 0)
-        m, _ = _read_lp(data, off)
+        x, m = _parse_exact(data, 2)
         return cls(x25519=x, mlkem=m)
+
+    @property
+    def fingerprint(self) -> str:
+        return key_fingerprint(self.x25519, self.mlkem)
 
 
 class HybridKEMKeyPair:
-    """Long-term hybrid KEM keypair held by the switch (the decapsulator)."""
+    """Static X25519 + ML-KEM decapsulation key.
 
-    def __init__(self) -> None:
-        self._x_priv = X25519PrivateKey.generate()
-        kem = oqs.KeyEncapsulation(KEM_ALG)
-        try:
-            self._mlkem_pub = kem.generate_keypair()
-            self._mlkem_secret = kem.export_secret_key()
-        finally:
-            kem.free()
+    The derived key depends on *both* shared secrets. An adversary who breaks
+    X25519 (including retroactively, with a quantum computer) still cannot
+    derive the wrapping key without also breaking ML-KEM.
+    """
+
+    def __init__(self, provider: CryptoProvider, suite: CryptoSuite) -> None:
+        self.provider = provider
+        self.suite = suite
+        self._x_pub, self._x_priv = provider.generate_x25519_keypair()
+        self._kem_pub, self._kem_secret = provider.generate_kem_keypair(suite.kem_alg)
 
     @property
     def public_key(self) -> HybridKEMPublicKey:
-        return HybridKEMPublicKey(
-            x25519=self._x_priv.public_key().public_bytes_raw(),
-            mlkem=self._mlkem_pub,
-        )
+        return HybridKEMPublicKey(x25519=self._x_pub, mlkem=self._kem_pub)
 
-    def decapsulate(self, encapsulation: bytes, transcript: bytes = b"") -> bytes:
-        eph_x, off = _read_lp(encapsulation, 0)
-        ct, _ = _read_lp(encapsulation, off)
-        ss_classical = self._x_priv.exchange(X25519PublicKey.from_public_bytes(eph_x))
-        kem = oqs.KeyEncapsulation(KEM_ALG, secret_key=self._mlkem_secret)
-        try:
-            ss_pq = kem.decap_secret(ct)
-        finally:
-            kem.free()
-        return hybrid_combine(ss_classical, ss_pq, transcript)
+    def decapsulate(
+        self, encapsulation: bytes, suite: CryptoSuite, domain: str, transcript: bytes
+    ) -> bytes:
+        if suite.kem_alg != self.suite.kem_alg:
+            raise SuiteNotAcceptable(
+                f"KEM key was generated for {self.suite.kem_alg}, not {suite.kem_alg}"
+            )
+        eph_x, ct = _parse_exact(encapsulation, 2)
+        ss_classical = self.provider.x25519_exchange(self._x_priv, eph_x)
+        ss_pq = self.provider.kem_decapsulate(suite.kem_alg, self._kem_secret, ct)
+        info = suite.bind_hkdf_info(domain, transcript)
+        return HKDF(
+            algorithm=suite.kdf_hash, length=32, salt=b"", info=info
+        ).derive(ss_classical + ss_pq)
 
 
 def hybrid_encapsulate(
-    peer_pub: HybridKEMPublicKey, transcript: bytes = b""
+    provider: CryptoProvider,
+    peer_pub: HybridKEMPublicKey,
+    suite: CryptoSuite,
+    domain: str,
+    transcript: bytes,
 ) -> tuple[bytes, bytes]:
-    """Encapsulate to a peer's static hybrid public key.
+    """Return ``(encapsulation_bytes, derived_key)``."""
+    x_pub, x_priv = provider.generate_x25519_keypair()
+    ss_classical = provider.x25519_exchange(x_priv, peer_pub.x25519)
+    ct, ss_pq = provider.kem_encapsulate(suite.kem_alg, peer_pub.mlkem)
 
-    Returns (encapsulation_bytes, derived_key). The encapsulation carries an
-    ephemeral X25519 public key and the ML-KEM ciphertext.
-    """
-    eph = X25519PrivateKey.generate()
-    ss_classical = eph.exchange(X25519PublicKey.from_public_bytes(peer_pub.x25519))
-    kem = oqs.KeyEncapsulation(KEM_ALG)
-    try:
-        ct, ss_pq = kem.encap_secret(peer_pub.mlkem)
-    finally:
-        kem.free()
-    key = hybrid_combine(ss_classical, ss_pq, transcript)
-    encapsulation = _lp(eph.public_key().public_bytes_raw()) + _lp(ct)
-    return encapsulation, key
+    info = suite.bind_hkdf_info(domain, transcript)
+    key = HKDF(algorithm=suite.kdf_hash, length=32, salt=b"", info=info).derive(
+        ss_classical + ss_pq
+    )
+    return _lp(x_pub) + _lp(ct), key
 
 
 # --------------------------------------------------------------------------- #
-# Composite signatures (ECDSA-P256 + ML-DSA-65).
+# Composite signatures
 # --------------------------------------------------------------------------- #
 
 
 @dataclass(frozen=True)
 class CompositePublicKey:
-    ecdsa: bytes  # SEC1 compressed point (33 bytes)
-    mldsa: bytes  # ML-DSA-65 public key (1952 bytes)
+    ecdsa: bytes
+    mldsa: bytes
 
     def to_bytes(self) -> bytes:
         return _lp(self.ecdsa) + _lp(self.mldsa)
 
     @classmethod
     def from_bytes(cls, data: bytes) -> "CompositePublicKey":
-        e, off = _read_lp(data, 0)
-        m, _ = _read_lp(data, off)
+        e, m = _parse_exact(data, 2)
         return cls(ecdsa=e, mldsa=m)
+
+    @property
+    def fingerprint(self) -> str:
+        return key_fingerprint(self.ecdsa, self.mldsa)
 
 
 class CompositeKeyPair:
-    """Composite signing keypair for devices, the switch, and banks."""
-
-    def __init__(self) -> None:
-        self._ec_priv = ec.generate_private_key(ec.SECP256R1())
-        sig = oqs.Signature(SIG_ALG)
-        try:
-            self._mldsa_pub = sig.generate_keypair()
-            self._mldsa_secret = sig.export_secret_key()
-        finally:
-            sig.free()
+    def __init__(self, provider: CryptoProvider, suite: CryptoSuite) -> None:
+        self.provider = provider
+        self.suite = suite
+        self._ec_pub, self._ec_priv = provider.generate_ecdsa_keypair()
+        self._pq_pub, self._pq_secret = provider.generate_sig_keypair(suite.sig_alg)
 
     @property
     def public_key(self) -> CompositePublicKey:
-        ec_pub = self._ec_priv.public_key().public_bytes(
-            Encoding.X962, PublicFormat.CompressedPoint
-        )
-        return CompositePublicKey(ecdsa=ec_pub, mldsa=self._mldsa_pub)
+        return CompositePublicKey(ecdsa=self._ec_pub, mldsa=self._pq_pub)
 
-    def sign(self, message: bytes) -> bytes:
-        ec_sig = self._ec_priv.sign(message, ec.ECDSA(hashes.SHA256()))
-        sig = oqs.Signature(SIG_ALG, secret_key=self._mldsa_secret)
-        try:
-            pq_sig = sig.sign(message)
-        finally:
-            sig.free()
+    def sign(self, suite: CryptoSuite, domain: str, transcript: bytes) -> bytes:
+        if suite.sig_alg != self.suite.sig_alg:
+            raise SuiteNotAcceptable(
+                f"signing key was generated for {self.suite.sig_alg}, not {suite.sig_alg}"
+            )
+        msg = suite.bind_signature_message(domain, transcript)
+        ec_sig = self.provider.ecdsa_sign(self._ec_priv, msg)
+        pq_sig = self.provider.sig_sign(suite.sig_alg, self._pq_secret, msg)
         return _lp(ec_sig) + _lp(pq_sig)
 
 
 def composite_verify(
+    provider: CryptoProvider,
     pub: CompositePublicKey,
-    message: bytes,
+    suite: CryptoSuite,
+    domain: str,
+    transcript: bytes,
     signature: bytes,
-    require_pq: bool = True,
 ) -> bool:
-    """Verify a composite signature.
+    """Verify a composite signature. Both halves must pass.
 
-    require_pq=True  -> PQ-aware verifier: BOTH halves must validate.
-    require_pq=False -> legacy verifier: only the classical half is checked
-                        (models a not-yet-upgraded node during migration).
+    Both verifications are always evaluated -- no short-circuit -- so the
+    failure mode does not reveal which half was wrong.
     """
-    ec_sig, off = _read_lp(signature, 0)
-    pq_sig, _ = _read_lp(signature, off)
-
-    ec_pub = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), pub.ecdsa)
     try:
-        ec_pub.verify(ec_sig, message, ec.ECDSA(hashes.SHA256()))
-        ec_ok = True
-    except InvalidSignature:
-        ec_ok = False
+        ec_sig, pq_sig = _parse_exact(signature, 2)
+    except WireFormatError:
+        return False
 
-    if not require_pq:
-        return ec_ok
-
-    verifier = oqs.Signature(SIG_ALG)
+    msg = suite.bind_signature_message(domain, transcript)
+    ec_ok = bool(provider.ecdsa_verify(pub.ecdsa, msg, ec_sig))
     try:
-        pq_ok = bool(verifier.verify(message, pq_sig, pub.mldsa))
-    finally:
-        verifier.free()
-    return ec_ok and pq_ok
+        pq_ok = bool(provider.sig_verify(suite.sig_alg, pub.mldsa, msg, pq_sig))
+    except Exception:
+        pq_ok = False
+    return ec_ok & pq_ok
 
 
 # --------------------------------------------------------------------------- #
-# Credential (MPIN) block wrapping: hybrid KEM -> AES-256-GCM.
+# Credential (MPIN) block wrapping
 # --------------------------------------------------------------------------- #
 
 
 def wrap_credential(
+    provider: CryptoProvider,
     peer_pub: HybridKEMPublicKey,
+    suite: CryptoSuite,
+    domain: str,
     plaintext: bytes,
     aad: bytes = b"",
     transcript: bytes = b"",
 ) -> bytes:
-    encapsulation, key = hybrid_encapsulate(peer_pub, transcript)
+    """Encrypt a credential to ``peer_pub`` under a freshly derived hybrid key.
+
+    ``aad`` binds the ciphertext to the surrounding request: a wrapped MPIN
+    block lifted out of one payment cannot be pasted into another.
+    """
+    encapsulation, key = hybrid_encapsulate(provider, peer_pub, suite, domain, transcript)
     nonce = os.urandom(12)
     ct = AESGCM(key).encrypt(nonce, plaintext, aad)
     return _lp(encapsulation) + _lp(nonce) + _lp(ct)
@@ -243,12 +334,14 @@ def wrap_credential(
 
 def unwrap_credential(
     kem_kp: HybridKEMKeyPair,
+    suite: CryptoSuite,
+    domain: str,
     wrapped: bytes,
     aad: bytes = b"",
     transcript: bytes = b"",
 ) -> bytes:
-    encapsulation, off = _read_lp(wrapped, 0)
-    nonce, off = _read_lp(wrapped, off)
-    ct, _ = _read_lp(wrapped, off)
-    key = kem_kp.decapsulate(encapsulation, transcript)
+    encapsulation, nonce, ct = _parse_exact(wrapped, 3)
+    if len(nonce) != 12:
+        raise WireFormatError("AES-GCM nonce must be 12 bytes")
+    key = kem_kp.decapsulate(encapsulation, suite, domain, transcript)
     return AESGCM(key).decrypt(nonce, ct, aad)

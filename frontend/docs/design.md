@@ -143,10 +143,12 @@ from two mechanisms working together:
    canonical bytes fed into both the HKDF `info` and the signed message. An
    attacker who flips a flag to force a weaker suite changes the transcript,
    which breaks both the KEM key agreement and the signature.
-2. **Composite "must verify both."** A PQ-aware verifier requires *both* the
-   ECDSA and ML-DSA halves to validate (`require_pq=True`). Stripping the PQ
-   half does not yield a valid composite signature, so an on-path attacker
-   cannot present a classical-only signature to a PQ-aware node.
+2. **Composite "must verify both."** Verification requires *both* the ECDSA and
+   ML-DSA halves to validate, unconditionally — there is no PQ-optional
+   parameter. Stripping the PQ half does not yield a valid composite signature,
+   so an on-path attacker cannot present a classical-only signature to a
+   PQ-aware node. The attack lab exercises exactly this ("strip the
+   post-quantum half") against the running switch.
 
 See `docs/composite-certs.md` for the X.509 encoding and a game-based sketch of
 the downgrade-resistance argument.
