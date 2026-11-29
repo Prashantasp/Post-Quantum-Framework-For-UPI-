@@ -11,23 +11,30 @@ device.** This is a distinct result set from the Python/liboqs backend numbers
 
 | File | Device | Browser | Cores | Date |
 |---|---|---|---|---|
-| `android10-chrome158-8core.json` | Realme RMX3771 (UA: Android 10; "K") | Chrome 158 | 8 | 2026-11-29 |
+| `android10-chrome158-8core.json` | handset A — Realme RMX3771 (UA: Android 10; "K") | Chrome 158 | 8 | 2026-11-29 |
+| `android10-chrome158-8core-handsetB.json` | handset B — second phone (UA identical; Chrome reduced-UA) | Chrome 158 | 8 | 2026-11-29 |
 
-*(Add more devices by opening the `/bench` URL on each phone and pasting its JSON.)*
+*(Chrome's reduced user-agent makes many Android phones report the same "Android 10;
+K" string, so the two handsets are indistinguishable by UA — they're separated by
+the operator's identification. Add more devices by opening the `/bench` URL on each
+phone and pasting its JSON.)*
 
 ## Headline — per-payment device crypto (what the phone computes each payment)
 
 Device per-payment work = **composite sign** (ECDSA-P256 + ML-DSA) **+ hybrid KEM
 encaps** (X25519 + ML-KEM + HKDF). Device keygen is one-time at registration.
 
-| Suite | composite sign | hybrid KEM encaps | **total (median)** |
-|---|---|---|---|
-| Hybrid-768/65 | 11.65 ms | 2.50 ms | **~14.2 ms** |
-| Hybrid-1024/87 | 21.00 ms | 2.96 ms | **~24.0 ms** |
+| Suite | handset A total | handset B total |
+|---|---|---|
+| Hybrid-768/65 | ~14.2 ms (sign 11.65 + wrap 2.50) | ~8.4 ms (sign 6.83 + wrap 1.54) |
+| Hybrid-1024/87 | ~24.0 ms (sign 21.0 + wrap 2.96) | ~10.8 ms (sign 8.90 + wrap 1.91) |
 
-**Even a mid-range Android 10 phone does the full device-side post-quantum payment
-crypto in ~14 ms (768/65) and ~24 ms (1024/87)** — comfortably within a payment
-UX budget. The 1024/87 suite roughly doubles the device cost vs 768/65.
+**Across two real Android 10 phones, the full device-side post-quantum payment
+crypto is ~8–24 ms** — comfortably within a payment UX budget. The 1024/87 suite
+costs ~1.3–1.7× the 768/65 suite on-device (handset B's warmer run shows the
+smaller ratio; handset A's 768 figure is inflated by its noisy first-suite sign —
+see below). Device-to-device spread is ~1.7–2.2×, as expected for different mobile
+hardware/thermal state.
 
 ## Per-operation notes (medians, ms)
 
@@ -42,7 +49,10 @@ UX budget. The 1024/87 suite roughly doubles the device cost vs 768/65.
   suite ran *first* (cold JIT), so its single-run sign median is inflated. The
   warmed-up, representative figure is the **composite sign** (11.65 ms for 768/65),
   which already includes the ML-DSA sign. Treat standalone sign numbers as
-  high-variance; re-run or add reps for a clean sign figure.
+  high-variance; re-run or add reps for a clean sign figure. **Handset B's run
+  confirms this:** its ML-DSA sign reads **10.85 ms (65) < 15.15 ms (87)** — the
+  expected ordering, with tight p95 — so handset A's 28 ms/9 ms inversion was a
+  cold-JIT / rejection-sampling artifact, not a real result.
 
 ## How this sits against the backend (do not conflate)
 
