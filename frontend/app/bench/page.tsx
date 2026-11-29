@@ -10,7 +10,7 @@
 // own user-agent string (shown here only so you can note which phone this is).
 // Read the numbers off the screen; nothing is retrieved from the device.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   DOMAIN,
@@ -94,6 +94,36 @@ export default function BenchPage() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState("");
   const [env, setEnv] = useState<Record<string, unknown> | null>(null);
+  const [copyMsg, setCopyMsg] = useState("");
+  const taRef = useRef<HTMLTextAreaElement>(null);
+
+  // navigator.clipboard only exists in a secure context (https / localhost). Over
+  // a plain-http LAN origin it is undefined, so fall back to selecting the text
+  // box and the legacy execCommand, and leave the box on screen to copy by hand.
+  async function copyResults() {
+    try {
+      if (window.isSecureContext && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(payload);
+        setCopyMsg("Copied ✓");
+        return;
+      }
+    } catch {
+      /* fall through */
+    }
+    const ta = taRef.current;
+    if (ta) {
+      ta.focus();
+      ta.select();
+      try {
+        const ok = document.execCommand("copy");
+        setCopyMsg(ok ? "Copied ✓" : "Select the box below and copy manually");
+        return;
+      } catch {
+        /* fall through */
+      }
+    }
+    setCopyMsg("Select the box below and copy manually");
+  }
 
   async function run() {
     setRunning(true);
@@ -175,15 +205,27 @@ export default function BenchPage() {
 
       {!running && rows.length > 0 && (
         <>
-          <button
-            onClick={() => navigator.clipboard?.writeText(payload)}
-            style={{ marginTop: 14, fontSize: 13, padding: "8px 14px", borderRadius: 8, border: "1px solid #30363d", background: "#11161f", color: "#e6e6e6" }}
-          >
-            Copy results as JSON
-          </button>
+          <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12 }}>
+            <button
+              onClick={copyResults}
+              style={{ fontSize: 13, padding: "8px 14px", borderRadius: 8, border: "1px solid #30363d", background: "#11161f", color: "#e6e6e6" }}
+            >
+              Copy results as JSON
+            </button>
+            {copyMsg && <span style={{ fontSize: 12, opacity: 0.8 }}>{copyMsg}</span>}
+          </div>
           <p style={{ fontSize: 11, opacity: 0.6, marginTop: 8 }}>
-            (Copies to clipboard so you can paste the numbers yourself &mdash; nothing is uploaded.)
+            If the button can&apos;t copy (plain-http page = no clipboard access), just tap the
+            box below, Select all, and copy. Nothing is uploaded.
           </p>
+          <textarea
+            ref={taRef}
+            readOnly
+            value={payload}
+            onFocus={(e) => e.currentTarget.select()}
+            rows={10}
+            style={{ marginTop: 8, width: "100%", fontSize: 11, fontFamily: "monospace", background: "#11161f", color: "#e6e6e6", border: "1px solid #30363d", borderRadius: 8, padding: 10 }}
+          />
         </>
       )}
     </main>
