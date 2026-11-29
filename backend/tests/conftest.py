@@ -14,6 +14,12 @@ import sys
 
 os.environ.setdefault("PROVIDER_MODE", "simulated")
 os.environ.setdefault("PQ_UPI_ALLOW_SIMULATED", "1")
+# Make the five fair-comparison suites resolvable in tests. This only registers
+# extra named suites (RESEARCH-CLASSICAL / RESEARCH-PQ-ONLY-768 /
+# RESEARCH-PQ-ONLY-1024); it changes no production negotiation behaviour, which
+# is still gated by the same flag in a real deployment. Must be set before the
+# first import of pqcrypto below, where the registry is built.
+os.environ.setdefault("PQ_UPI_RESEARCH_SUITES", "1")
 
 BACKEND = pathlib.Path(__file__).resolve().parents[1]
 if str(BACKEND) not in sys.path:

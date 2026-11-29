@@ -1,0 +1,23 @@
+{
+  "diagnostic": "switch-bank-connection-reuse",
+  "runs": [
+    {
+      "mode": "fresh",
+      "health_reports_mode": "fresh",
+      "payments": 15,
+      "median_latency_ms": 250.0,
+      "distinct_switch_to_remitter_connections": 36,
+      "distinct_switch_to_beneficiary_connections": 35,
+      "distinct_total": 71
+    },
+    {
+      "mode": "reused",
+      "health_reports_mode": "reused",
+      "payments": 15,
+      "median_latency_ms": 15.0,
+      "distinct_switch_to_remitter_connections": 1,
+      "distinct_switch_to_beneficiary_connections": 1,
+      "distinct_total": 2
+    }
+  ]
+}

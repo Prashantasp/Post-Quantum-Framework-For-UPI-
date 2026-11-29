@@ -1,0 +1,101 @@
+{
+  "suite": "RESEARCH-CLASSICAL",
+  "note": "Counts are protocol-determined; identical under pure/liboqs/simulated providers and under fresh/reused connection modes (transport only).",
+  "per_payment_by_actor": {
+    "device (customer)": {
+      "ML-KEM keygen": 0,
+      "ML-KEM encapsulate": 0,
+      "ML-KEM decapsulate": 0,
+      "ML-DSA keygen": 0,
+      "ML-DSA sign": 0,
+      "ML-DSA verify": 0,
+      "X25519 keygen": 1,
+      "X25519 exchange": 1,
+      "ECDSA keygen": 0,
+      "ECDSA sign": 1,
+      "ECDSA verify": 0
+    },
+    "switch": {
+      "ML-KEM keygen": 0,
+      "ML-KEM encapsulate": 0,
+      "ML-KEM decapsulate": 0,
+      "ML-DSA keygen": 0,
+      "ML-DSA sign": 0,
+      "ML-DSA verify": 0,
+      "X25519 keygen": 0,
+      "X25519 exchange": 1,
+      "ECDSA keygen": 0,
+      "ECDSA sign": 2,
+      "ECDSA verify": 3
+    },
+    "remitter bank": {
+      "ML-KEM keygen": 0,
+      "ML-KEM encapsulate": 0,
+      "ML-KEM decapsulate": 0,
+      "ML-DSA keygen": 0,
+      "ML-DSA sign": 0,
+      "ML-DSA verify": 0,
+      "X25519 keygen": 0,
+      "X25519 exchange": 0,
+      "ECDSA keygen": 0,
+      "ECDSA sign": 1,
+      "ECDSA verify": 1
+    },
+    "beneficiary bank": {
+      "ML-KEM keygen": 0,
+      "ML-KEM encapsulate": 0,
+      "ML-KEM decapsulate": 0,
+      "ML-DSA keygen": 0,
+      "ML-DSA sign": 0,
+      "ML-DSA verify": 0,
+      "X25519 keygen": 0,
+      "X25519 exchange": 0,
+      "ECDSA keygen": 0,
+      "ECDSA sign": 1,
+      "ECDSA verify": 1
+    }
+  },
+  "per_payment_totals_all_actors": {
+    "ML-KEM keygen": 0,
+    "ML-KEM encapsulate": 0,
+    "ML-KEM decapsulate": 0,
+    "ML-DSA keygen": 0,
+    "ML-DSA sign": 0,
+    "ML-DSA verify": 0,
+    "X25519 keygen": 1,
+    "X25519 exchange": 2,
+    "ECDSA keygen": 0,
+    "ECDSA sign": 5,
+    "ECDSA verify": 5
+  },
+  "composite_sign_total": 5,
+  "composite_verify_total": 5,
+  "recovery_extra_on_credit_failure": {
+    "switch (reversal sign)": {
+      "ML-KEM keygen": 0,
+      "ML-KEM encapsulate": 0,
+      "ML-KEM decapsulate": 0,
+      "ML-DSA keygen": 0,
+      "ML-DSA sign": 0,
+      "ML-DSA verify": 0,
+      "X25519 keygen": 1,
+      "X25519 exchange": 2,
+      "ECDSA keygen": 0,
+      "ECDSA sign": 4,
+      "ECDSA verify": 2
+    },
+    "remitter bank (reversal verify + compensating credit)": {
+      "ML-KEM keygen": 0,
+      "ML-KEM encapsulate": 0,
+      "ML-KEM decapsulate": 0,
+      "ML-DSA keygen": 0,
+      "ML-DSA sign": 0,
+      "ML-DSA verify": 0,
+      "X25519 keygen": 0,
+      "X25519 exchange": 0,
+      "ECDSA keygen": 0,
+      "ECDSA sign": 1,
+      "ECDSA verify": 2
+    }
+  }
+}

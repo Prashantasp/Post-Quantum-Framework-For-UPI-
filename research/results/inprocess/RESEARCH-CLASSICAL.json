@@ -1,0 +1,272 @@
+{
+  "suite": "RESEARCH-CLASSICAL",
+  "provider": "pure-python",
+  "post_quantum": false,
+  "crypto_runtime": "python/pure-python",
+  "crypto_location": "laptop (in-process, colocated switch+banks+client)",
+  "transport": "in-process handler dispatch",
+  "measurement": "closed-loop sequential, single client",
+  "warmup_payments": 2,
+  "iterations": 30,
+  "amount_paise": 1,
+  "setup_ms": 2.9493,
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source_revision": "6614eeb-dirty",
+  "dependencies": {
+    "kyber-py": "1.2.0",
+    "dilithium-py": "1.4.0",
+    "cryptography": "50.0.0",
+    "httpx": "0.28.1",
+    "fastapi": "0.141.1"
+  },
+  "summary": {
+    "device_ms": {
+      "median": 0.39749999999999996,
+      "p95": 0.5037,
+      "p99": 0.5252,
+      "max": 0.5252,
+      "mean": 0.4025933333333333
+    },
+    "settlement_ms": {
+      "median": 1.9469,
+      "p95": 3.1019,
+      "p99": 4.1297,
+      "max": 4.1297,
+      "mean": 2.0879866666666667
+    },
+    "total_ms": {
+      "median": 2.3621999999999996,
+      "p95": 3.6056,
+      "p99": 4.5012,
+      "max": 4.5012,
+      "mean": 2.49058
+    },
+    "request_bytes": {
+      "median": 486.0,
+      "p95": 486,
+      "p99": 486,
+      "max": 486,
+      "mean": 485.6
+    },
+    "response_bytes": {
+      "median": 740.0,
+      "p95": 744,
+      "p99": 744,
+      "max": 744,
+      "mean": 741.4666666666667
+    }
+  },
+  "samples": [
+    {
+      "device_ms": 0.4013,
+      "settlement_ms": 1.8899,
+      "total_ms": 2.2912,
+      "request_bytes": 486,
+      "response_bytes": 736
+    },
+    {
+      "device_ms": 0.4052,
+      "settlement_ms": 1.8966,
+      "total_ms": 2.3018,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3951,
+      "settlement_ms": 2.0873,
+      "total_ms": 2.4824,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.5037,
+      "settlement_ms": 3.1019,
+      "total_ms": 3.6056,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.4642,
+      "settlement_ms": 2.2702,
+      "total_ms": 2.7344,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.4254,
+      "settlement_ms": 1.7913,
+      "total_ms": 2.2167,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.4733,
+      "settlement_ms": 2.2997,
+      "total_ms": 2.773,
+      "request_bytes": 486,
+      "response_bytes": 736
+    },
+    {
+      "device_ms": 0.4001,
+      "settlement_ms": 1.8751,
+      "total_ms": 2.2752,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3564,
+      "settlement_ms": 1.9409,
+      "total_ms": 2.2973,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3715,
+      "settlement_ms": 4.1297,
+      "total_ms": 4.5012,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.5252,
+      "settlement_ms": 1.9371,
+      "total_ms": 2.4623,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.379,
+      "settlement_ms": 2.0462,
+      "total_ms": 2.4252,
+      "request_bytes": 482,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.4031,
+      "settlement_ms": 1.988,
+      "total_ms": 2.3911,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.435,
+      "settlement_ms": 1.8732,
+      "total_ms": 2.3082,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.3688,
+      "settlement_ms": 2.0129,
+      "total_ms": 2.3817,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.3445,
+      "settlement_ms": 1.828,
+      "total_ms": 2.1725,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.348,
+      "settlement_ms": 1.8158,
+      "total_ms": 2.1638,
+      "request_bytes": 482,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.3901,
+      "settlement_ms": 1.8529,
+      "total_ms": 2.243,
+      "request_bytes": 482,
+      "response_bytes": 736
+    },
+    {
+      "device_ms": 0.3999,
+      "settlement_ms": 1.9529,
+      "total_ms": 2.3528,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3862,
+      "settlement_ms": 1.9031,
+      "total_ms": 2.2893,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.4036,
+      "settlement_ms": 2.0992,
+      "total_ms": 2.5028,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.4048,
+      "settlement_ms": 2.2181,
+      "total_ms": 2.6229,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3918,
+      "settlement_ms": 1.9339,
+      "total_ms": 2.3257,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.3395,
+      "settlement_ms": 1.7573,
+      "total_ms": 2.0968,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3648,
+      "settlement_ms": 1.7724,
+      "total_ms": 2.1372,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.3757,
+      "settlement_ms": 1.9959,
+      "total_ms": 2.3716,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.379,
+      "settlement_ms": 2.0786,
+      "total_ms": 2.4576,
+      "request_bytes": 486,
+      "response_bytes": 744
+    },
+    {
+      "device_ms": 0.3743,
+      "settlement_ms": 2.3587,
+      "total_ms": 2.733,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.4536,
+      "settlement_ms": 1.8298,
+      "total_ms": 2.2834,
+      "request_bytes": 486,
+      "response_bytes": 740
+    },
+    {
+      "device_ms": 0.4147,
+      "settlement_ms": 2.103,
+      "total_ms": 2.5177,
+      "request_bytes": 486,
+      "response_bytes": 744
+    }
+  ]
+}

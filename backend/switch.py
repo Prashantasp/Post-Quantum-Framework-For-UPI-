@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import os
 import secrets
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -70,7 +71,56 @@ provider = build_provider(config.PROVIDER_MODE, config.ALLOW_SIMULATED)
 #: The suite this switch runs its own long-term keys under.
 SUITE = pq.get_suite(os.environ.get("SWITCH_SUITE", pq.DEFAULT_SUITE_ID))
 
-app = FastAPI(title="PQ-UPI Switch", version=config.PROTOCOL_VERSION)
+# --------------------------------------------------------------------------- #
+# Switch -> bank connection policy (an experimental factor; the default
+# preserves the historical per-payment behaviour).
+#
+#   "fresh"  -- a new httpx.AsyncClient (hence a new connection) per payment.
+#   "reused" -- one long-lived client/pool per switch process, opened at
+#               application startup and closed at shutdown, shared by every
+#               payment's debit, credit and reversal calls.
+#
+# Only the switch's OUTBOUND bank requests are affected. Protocol, crypto,
+# payloads, timeouts and authentication are identical across both modes.
+# --------------------------------------------------------------------------- #
+BANK_CONN_MODE = os.environ.get("SWITCH_BANK_CONN_MODE", "fresh")
+if BANK_CONN_MODE not in ("fresh", "reused"):
+    raise RuntimeError(
+        f"SWITCH_BANK_CONN_MODE must be 'fresh' or 'reused', got {BANK_CONN_MODE!r}"
+    )
+
+_SHARED_BANK_CLIENT: httpx.AsyncClient | None = None
+
+
+@asynccontextmanager
+async def _lifespan(_app: "FastAPI"):
+    """Own the long-lived bank client for the whole process in 'reused' mode."""
+    global _SHARED_BANK_CLIENT
+    if BANK_CONN_MODE == "reused":
+        _SHARED_BANK_CLIENT = httpx.AsyncClient()
+    try:
+        yield
+    finally:
+        if _SHARED_BANK_CLIENT is not None:
+            await _SHARED_BANK_CLIENT.aclose()
+            _SHARED_BANK_CLIENT = None
+
+
+@asynccontextmanager
+async def _bank_client():
+    """Yield an outbound bank client under the configured connection policy.
+
+    'reused' hands back the one process-wide client (never closed here); 'fresh'
+    opens and closes a new client, and therefore a new connection, per call.
+    """
+    if BANK_CONN_MODE == "reused" and _SHARED_BANK_CLIENT is not None:
+        yield _SHARED_BANK_CLIENT
+    else:
+        async with httpx.AsyncClient() as client:
+            yield client
+
+
+app = FastAPI(title="PQ-UPI Switch", version=config.PROTOCOL_VERSION, lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in ALLOWED_ORIGINS if o.strip()],
@@ -173,7 +223,7 @@ def switch_keys() -> SwitchKeys:
         suite_id=SUITE.suite_id,
         supported_suites=[SuiteInfo(**s.describe()) for s in pq.enabled_suites()],
         provider=provider.name,
-        post_quantum=provider.is_post_quantum,
+        post_quantum=SUITE.pq and provider.is_post_quantum,
     )
 
 
@@ -182,8 +232,9 @@ def health() -> dict:
     return {
         "version": config.PROTOCOL_VERSION,
         "provider": provider.name,
-        "post_quantum": provider.is_post_quantum,
+        "post_quantum": SUITE.pq and provider.is_post_quantum,
         "suite": SUITE.suite_id,
+        "bank_conn_mode": BANK_CONN_MODE,
         "devices": DEVICES.count(),
         "reserved_txns": len(TXN_GUARD),
         "replay_window_seconds": config.REPLAY_WINDOW_SECONDS,
@@ -479,7 +530,7 @@ async def pay(req: PayRequest) -> PayResponse:
         )
         raise HTTPException(409, "replayed txn_id")
 
-    async with httpx.AsyncClient() as client:
+    async with _bank_client() as client:
         debit = _instruction(
             suite, req.txn_id, "remitter", req.payer_vpa, req.payee_vpa, req.amount_paise, req.ts
         )
@@ -777,7 +828,7 @@ async def accounts() -> list[AccountView]:
     movement entirely, so both views are returned.
     """
     out: list[AccountView] = []
-    async with httpx.AsyncClient() as client:
+    async with _bank_client() as client:
         for url, role in ((REMITTER_URL, "remitter"), (BENEFICIARY_URL, "beneficiary")):
             try:
                 r = await client.get(f"{url}/bank/accounts", timeout=5.0)

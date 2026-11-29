@@ -1,0 +1,11 @@
+{
+  "diagnostic": "switch-bank-connections-by-purpose",
+  "run": {
+    "enrollment_bank_connections": 0,
+    "one_successful_payment_bank_connections": 3,
+    "accounts_endpoint_bank_connections": 6,
+    "switch_health_bank_connections": 0,
+    "one_reversed_payment_bank_connections": 8,
+    "note": "fresh mode; distinct switch->bank TCP connections per request purpose. Health/keys hit the switch only (0 bank connections). A successful payment makes one debit + one credit (two banks); a reversed payment adds the compensating reversal call to the remitter."
+  }
+}

@@ -1,0 +1,4 @@
+# default (simulated protocol + pure real-provider + cross-provider interop + reused lifespan):
+144 passed, 1 warning in 25.33s
+# real-provider under liboqs (native):
+42 passed, 1 warning in 4.34s

@@ -90,6 +90,13 @@ class CryptoSuite:
     #: Disabled suites can be named but never negotiated.
     enabled: bool = True
 
+    classical: bool = True
+    pq: bool = True
+
+    def __post_init__(self):
+        if not (self.classical or self.pq):
+            raise ValueError("A suite requires at least one algorithm family")
+
     @property
     def kdf_hash(self):
         return hashes.SHA384()
@@ -107,11 +114,11 @@ class CryptoSuite:
     def describe(self) -> dict:
         return {
             "suite_id": self.suite_id,
-            "kem": f"X25519 + {self.kem_alg}",
-            "sig": f"ECDSA-P256 + {self.sig_alg}",
+            "kem": " + ".join(filter(None, ("X25519" if self.classical else "", self.kem_alg if self.pq else ""))),
+            "sig": " + ".join(filter(None, ("ECDSA-P256" if self.classical else "", self.sig_alg if self.pq else ""))),
             "kdf": "HKDF-SHA384",
             "aead": "AES-256-GCM",
-            "post_quantum": not self.is_legacy,
+            "post_quantum": self.pq and not self.is_legacy,
         }
 
 
@@ -138,7 +145,42 @@ LEGACY_POC_V1 = CryptoSuite(
 
 _SUITES = {s.suite_id: s for s in (PQ_UPI_HYBRID_01, PQ_UPI_HYBRID_02, LEGACY_POC_V1)}
 
+# Explicit startup configuration for isolated research deployments.
+#
+# These make the fair-comparison experiment possible: the same payment protocol
+# carried under a classical baseline and under PQC-only parameter sets, next to
+# the two production hybrids. They are gated behind an explicit environment flag
+# so a deployment can never negotiate a non-hybrid (or classical) suite by
+# accident -- only a benchmark process that opts in can name them.
+#
+# Parameter sets are kept deliberately separate (768/65 vs 1024/87): their cost
+# differs, so collapsing them into one "PQC-only" row would hide the difference
+# the experiment is meant to measure. Each PQC-only suite matches the parameter
+# set of exactly one hybrid (RESEARCH-PQ-ONLY-768 <-> PQ-UPI-HYBRID-01, etc.).
+if os.environ.get("PQ_UPI_RESEARCH_SUITES") == "1":
+    for comparison in (
+        # Classical migration baseline: X25519 + ECDSA-P256, no PQ component.
+        CryptoSuite("RESEARCH-CLASSICAL", "", "", pq=False),
+        # PQC-only, classical half removed, at both NIST parameter sets.
+        CryptoSuite("RESEARCH-PQ-ONLY-768", "ML-KEM-768", "ML-DSA-65", classical=False),
+        CryptoSuite("RESEARCH-PQ-ONLY-1024", "ML-KEM-1024", "ML-DSA-87", classical=False),
+    ):
+        _SUITES[comparison.suite_id] = comparison
+
 DEFAULT_SUITE_ID = PQ_UPI_HYBRID_01.suite_id
+
+#: The five fair-comparison configurations, in experiment-table order
+#: (classical, PQC-768/65, hybrid-768/65, PQC-1024/87, hybrid-1024/87). The
+#: three RESEARCH-* entries only resolve when PQ_UPI_RESEARCH_SUITES=1; the two
+#: hybrids are always available. Benchmark runners treat this as the single
+#: source of truth for "which suites make up the comparison".
+COMPARISON_SUITE_IDS = (
+    "RESEARCH-CLASSICAL",
+    "RESEARCH-PQ-ONLY-768",
+    "PQ-UPI-HYBRID-01",
+    "RESEARCH-PQ-ONLY-1024",
+    "PQ-UPI-HYBRID-02",
+)
 
 
 class SuiteNotAcceptable(ValueError):
@@ -193,8 +235,8 @@ class HybridKEMKeyPair:
     def __init__(self, provider: CryptoProvider, suite: CryptoSuite) -> None:
         self.provider = provider
         self.suite = suite
-        self._x_pub, self._x_priv = provider.generate_x25519_keypair()
-        self._kem_pub, self._kem_secret = provider.generate_kem_keypair(suite.kem_alg)
+        self._x_pub, self._x_priv = provider.generate_x25519_keypair() if suite.classical else (b"", None)
+        self._kem_pub, self._kem_secret = provider.generate_kem_keypair(suite.kem_alg) if suite.pq else (b"", None)
 
     @property
     def public_key(self) -> HybridKEMPublicKey:
@@ -203,13 +245,15 @@ class HybridKEMKeyPair:
     def decapsulate(
         self, encapsulation: bytes, suite: CryptoSuite, domain: str, transcript: bytes
     ) -> bytes:
-        if suite.kem_alg != self.suite.kem_alg:
+        if suite != self.suite:
             raise SuiteNotAcceptable(
                 f"KEM key was generated for {self.suite.kem_alg}, not {suite.kem_alg}"
             )
         eph_x, ct = _parse_exact(encapsulation, 2)
-        ss_classical = self.provider.x25519_exchange(self._x_priv, eph_x)
-        ss_pq = self.provider.kem_decapsulate(suite.kem_alg, self._kem_secret, ct)
+        if (bool(eph_x), bool(ct)) != (suite.classical, suite.pq):
+            raise WireFormatError("encapsulation does not match suite")
+        ss_classical = self.provider.x25519_exchange(self._x_priv, eph_x) if suite.classical else b""
+        ss_pq = self.provider.kem_decapsulate(suite.kem_alg, self._kem_secret, ct) if suite.pq else b""
         info = suite.bind_hkdf_info(domain, transcript)
         return HKDF(
             algorithm=suite.kdf_hash, length=32, salt=b"", info=info
@@ -224,9 +268,11 @@ def hybrid_encapsulate(
     transcript: bytes,
 ) -> tuple[bytes, bytes]:
     """Return ``(encapsulation_bytes, derived_key)``."""
-    x_pub, x_priv = provider.generate_x25519_keypair()
-    ss_classical = provider.x25519_exchange(x_priv, peer_pub.x25519)
-    ct, ss_pq = provider.kem_encapsulate(suite.kem_alg, peer_pub.mlkem)
+    if (bool(peer_pub.x25519), bool(peer_pub.mlkem)) != (suite.classical, suite.pq):
+        raise WireFormatError("KEM public key does not match suite")
+    x_pub, x_priv = provider.generate_x25519_keypair() if suite.classical else (b"", None)
+    ss_classical = provider.x25519_exchange(x_priv, peer_pub.x25519) if suite.classical else b""
+    ct, ss_pq = provider.kem_encapsulate(suite.kem_alg, peer_pub.mlkem) if suite.pq else (b"", b"")
 
     info = suite.bind_hkdf_info(domain, transcript)
     key = HKDF(algorithm=suite.kdf_hash, length=32, salt=b"", info=info).derive(
@@ -262,21 +308,21 @@ class CompositeKeyPair:
     def __init__(self, provider: CryptoProvider, suite: CryptoSuite) -> None:
         self.provider = provider
         self.suite = suite
-        self._ec_pub, self._ec_priv = provider.generate_ecdsa_keypair()
-        self._pq_pub, self._pq_secret = provider.generate_sig_keypair(suite.sig_alg)
+        self._ec_pub, self._ec_priv = provider.generate_ecdsa_keypair() if suite.classical else (b"", None)
+        self._pq_pub, self._pq_secret = provider.generate_sig_keypair(suite.sig_alg) if suite.pq else (b"", None)
 
     @property
     def public_key(self) -> CompositePublicKey:
         return CompositePublicKey(ecdsa=self._ec_pub, mldsa=self._pq_pub)
 
     def sign(self, suite: CryptoSuite, domain: str, transcript: bytes) -> bytes:
-        if suite.sig_alg != self.suite.sig_alg:
+        if suite != self.suite:
             raise SuiteNotAcceptable(
                 f"signing key was generated for {self.suite.sig_alg}, not {suite.sig_alg}"
             )
         msg = suite.bind_signature_message(domain, transcript)
-        ec_sig = self.provider.ecdsa_sign(self._ec_priv, msg)
-        pq_sig = self.provider.sig_sign(suite.sig_alg, self._pq_secret, msg)
+        ec_sig = self.provider.ecdsa_sign(self._ec_priv, msg) if suite.classical else b""
+        pq_sig = self.provider.sig_sign(suite.sig_alg, self._pq_secret, msg) if suite.pq else b""
         return _lp(ec_sig) + _lp(pq_sig)
 
 
@@ -299,9 +345,12 @@ def composite_verify(
         return False
 
     msg = suite.bind_signature_message(domain, transcript)
-    ec_ok = bool(provider.ecdsa_verify(pub.ecdsa, msg, ec_sig))
+    required = (suite.classical, suite.pq)
+    if (bool(ec_sig), bool(pq_sig)) != required or (bool(pub.ecdsa), bool(pub.mldsa)) != required:
+        return False
+    ec_ok = not suite.classical or bool(provider.ecdsa_verify(pub.ecdsa, msg, ec_sig))
     try:
-        pq_ok = bool(provider.sig_verify(suite.sig_alg, pub.mldsa, msg, pq_sig))
+        pq_ok = not suite.pq or bool(provider.sig_verify(suite.sig_alg, pub.mldsa, msg, pq_sig))
     except Exception:
         pq_ok = False
     return ec_ok & pq_ok

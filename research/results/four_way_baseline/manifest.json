@@ -1,0 +1,500 @@
+{
+  "experiment": "four_way_baseline (provider x switch-bank-connection-mode)",
+  "generated_at": "2026-11-27T02:04:36.224229+00:00",
+  "design": {
+    "A": "pure/fresh",
+    "B": "pure/reused",
+    "C": "liboqs/fresh",
+    "D": "liboqs/reused"
+  },
+  "suites": [
+    "RESEARCH-CLASSICAL",
+    "RESEARCH-PQ-ONLY-768",
+    "PQ-UPI-HYBRID-01",
+    "RESEARCH-PQ-ONLY-1024",
+    "PQ-UPI-HYBRID-02"
+  ],
+  "order_seed": 20251127,
+  "loads": [
+    {
+      "label": "lowload",
+      "concurrency": 1,
+      "count": 20,
+      "warmup": 5
+    },
+    {
+      "label": "ladder",
+      "concurrency": 8,
+      "count": 40,
+      "warmup": 5
+    }
+  ],
+  "native_provider_probe": {
+    "available": false,
+    "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 23 Model 96 Stepping 1, AuthenticAMD",
+    "source": {
+      "revision": "6614eeb",
+      "dirty": true
+    },
+    "dependencies": {
+      "kyber-py": "1.2.0",
+      "dilithium-py": "1.4.0",
+      "cryptography": "50.0.0",
+      "httpx": "0.28.1",
+      "fastapi": "0.141.1",
+      "uvicorn": "0.52.3",
+      "psutil": "7.2.2",
+      "liboqs-python": "0.16.0"
+    }
+  },
+  "executed_cells": [
+    {
+      "name": "PQ-UPI-HYBRID-01__pure__fresh__lowload__rep1",
+      "experiment": "A",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 21.5,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-02__pure__fresh__ladder__rep1",
+      "experiment": "A",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 33.4,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-768__pure__reused__lowload__rep1",
+      "experiment": "B",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 15.1,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-01__pure__fresh__lowload__rep2",
+      "experiment": "A",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 22.7,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-768__pure__fresh__lowload__rep1",
+      "experiment": "A",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 22.1,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-1024__pure__fresh__ladder__rep1",
+      "experiment": "A",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 32.6,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-01__pure__reused__ladder__rep1",
+      "experiment": "B",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 18.8,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-01__pure__reused__lowload__rep2",
+      "experiment": "B",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 15.2,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-768__pure__reused__ladder__rep1",
+      "experiment": "B",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 18.8,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-CLASSICAL__pure__fresh__lowload__rep1",
+      "experiment": "A",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 11.4,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-1024__pure__reused__lowload__rep1",
+      "experiment": "B",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 17.4,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-CLASSICAL__pure__reused__ladder__rep1",
+      "experiment": "B",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 6.2,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-768__pure__reused__lowload__rep2",
+      "experiment": "B",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 15.6,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-02__pure__fresh__lowload__rep2",
+      "experiment": "A",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 24.9,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-1024__pure__fresh__lowload__rep2",
+      "experiment": "A",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 24.4,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-02__pure__reused__ladder__rep1",
+      "experiment": "B",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 21.0,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-1024__pure__fresh__lowload__rep1",
+      "experiment": "A",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 24.0,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-768__pure__fresh__lowload__rep2",
+      "experiment": "A",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 21.6,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-CLASSICAL__pure__fresh__ladder__rep1",
+      "experiment": "A",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 16.7,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-01__pure__reused__lowload__rep1",
+      "experiment": "B",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 16.0,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-768__pure__fresh__ladder__rep1",
+      "experiment": "A",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 28.1,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-02__pure__reused__lowload__rep2",
+      "experiment": "B",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 18.6,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-01__pure__fresh__ladder__rep1",
+      "experiment": "A",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 29.0,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-1024__pure__reused__lowload__rep2",
+      "experiment": "B",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 19.6,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-CLASSICAL__pure__reused__lowload__rep1",
+      "experiment": "B",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 5.3,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-CLASSICAL__pure__reused__lowload__rep2",
+      "experiment": "B",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 5.3,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-PQ-ONLY-1024__pure__reused__ladder__rep1",
+      "experiment": "B",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "ladder",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 21.2,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-02__pure__reused__lowload__rep1",
+      "experiment": "B",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "pure",
+      "conn_mode": "reused",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 18.7,
+      "error": null
+    },
+    {
+      "name": "RESEARCH-CLASSICAL__pure__fresh__lowload__rep2",
+      "experiment": "A",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 2,
+      "status": "ok",
+      "seconds": 11.5,
+      "error": null
+    },
+    {
+      "name": "PQ-UPI-HYBRID-02__pure__fresh__lowload__rep1",
+      "experiment": "A",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "pure",
+      "conn_mode": "fresh",
+      "load": "lowload",
+      "rep": 1,
+      "status": "ok",
+      "seconds": 24.7,
+      "error": null
+    }
+  ],
+  "blocked_cells": [
+    {
+      "experiment": "C",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "liboqs",
+      "conn_mode": "fresh",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "D",
+      "suite": "RESEARCH-CLASSICAL",
+      "provider": "liboqs",
+      "conn_mode": "reused",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "C",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "liboqs",
+      "conn_mode": "fresh",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "D",
+      "suite": "RESEARCH-PQ-ONLY-768",
+      "provider": "liboqs",
+      "conn_mode": "reused",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "C",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "liboqs",
+      "conn_mode": "fresh",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "D",
+      "suite": "PQ-UPI-HYBRID-01",
+      "provider": "liboqs",
+      "conn_mode": "reused",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "C",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "liboqs",
+      "conn_mode": "fresh",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "D",
+      "suite": "RESEARCH-PQ-ONLY-1024",
+      "provider": "liboqs",
+      "conn_mode": "reused",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "C",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "liboqs",
+      "conn_mode": "fresh",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    },
+    {
+      "experiment": "D",
+      "suite": "PQ-UPI-HYBRID-02",
+      "provider": "liboqs",
+      "conn_mode": "reused",
+      "status": "blocked",
+      "reason": "Updating files: 100% (6667/6667) | Updating files: 100% (6667/6667), done. | 'cmake' is not recognized as an internal or external command, | operable program or batch file."
+    }
+  ],
+  "note": "Colocated laptop; services + load generator share CPU. Workload, warm-up, concurrency, drain, accounts and key lifecycle held constant; only provider and switch->bank connection mode vary."
+}

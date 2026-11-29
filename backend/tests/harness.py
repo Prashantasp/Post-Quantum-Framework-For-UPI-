@@ -47,9 +47,7 @@ def _load_module(name: str, path: pathlib.Path):
 class Network:
     """A freshly booted switch + remitter bank + beneficiary bank."""
 
-    def __init__(self, opening_balance: int = 10_000_000) -> None:
-        os.environ["PROVIDER_MODE"] = "simulated"
-        os.environ["PQ_UPI_ALLOW_SIMULATED"] = "1"
+    def __init__(self, opening_balance: int = 10_000_000, client_factory=TestClient) -> None:
         os.environ["OPENING_BALANCE_PAISE"] = str(opening_balance)
         os.environ["REMITTER_URL"] = REMITTER_URL
         os.environ["BENEFICIARY_URL"] = BENEFICIARY_URL
@@ -63,9 +61,9 @@ class Network:
 
         self.switch = _load_module(f"switch_{token}", BACKEND / "switch.py")
 
-        self.remitter_client = TestClient(self.remitter.app)
-        self.beneficiary_client = TestClient(self.beneficiary.app)
-        self.client = TestClient(self.switch.app)
+        self.remitter_client = client_factory(self.remitter.app)
+        self.beneficiary_client = client_factory(self.beneficiary.app)
+        self.client = client_factory(self.switch.app)
 
         # Pin the switch verify key into both banks out of band, which is what
         # a real deployment would do anyway.
@@ -106,6 +104,12 @@ class Network:
 
             async def __aexit__(self, *exc):
                 return False
+
+            async def aclose(self):
+                # The switch's 'reused' lifespan owns this client and closes it
+                # at shutdown; in-process routing has nothing to tear down.
+                self.closed = True
+                return None
 
             @staticmethod
             def _route(url: str):

@@ -57,6 +57,75 @@ real ML-KEM/ML-DSA, so the console cannot talk to a `simulated` switch.
 
 ---
 
+## Measuring payment cost locally (classical vs PQC vs hybrid)
+
+A **colocated laptop** experiment compares five configurations under an identical
+payment flow. Full methodology, definitions and limitations are in
+[`research/METHODOLOGY.md`](research/METHODOLOGY.md); where each cryptographic
+operation runs is in [`research/OPERATION_MAP.md`](research/OPERATION_MAP.md); the
+later phone phase is in [`research/ANDROID.md`](research/ANDROID.md). This is a
+UPI-inspired experimental overlay, not production UPI, and the numbers establish
+**no** mobile, microcontroller or TPS/latency target.
+
+| Configuration | Key establishment | Signature |
+|---|---|---|
+| `RESEARCH-CLASSICAL` | X25519 | ECDSA-P256 |
+| `RESEARCH-PQ-ONLY-768` | ML-KEM-768 | ML-DSA-65 |
+| `PQ-UPI-HYBRID-01` | X25519 + ML-KEM-768 | ECDSA-P256 + ML-DSA-65 |
+| `RESEARCH-PQ-ONLY-1024` | ML-KEM-1024 | ML-DSA-87 |
+| `PQ-UPI-HYBRID-02` | X25519 + ML-KEM-1024 | ECDSA-P256 + ML-DSA-87 |
+
+Three separate measurement layers (never mixed — in-process timings are **not**
+network latency):
+
+```bash
+# (a) crypto-operation microbenchmark
+python backend/benchmark.py 200 --suite PQ-UPI-HYBRID-01 --json
+
+# (b) in-process integration: full payment, no sockets (writes JSON)
+python scripts/benchmark_payment.py --suite RESEARCH-CLASSICAL --iterations 30 --warmup 2 \
+    --out research/results/inprocess/RESEARCH-CLASSICAL.json
+
+# (c) HTTP across spawned colocated services (closed-loop, full outcome accounting)
+python scripts/benchmark_http.py --spawn --suite PQ-UPI-HYBRID-01 --provider pure \
+    --load-model closed --count 80 --concurrency 8 --warmup 5 --deadline-ms 1000 \
+    --out research/results/http/PQ-UPI-HYBRID-01.json
+
+# comparison table across all three layers
+python scripts/make_comparison.py > research/results/COMPARISON.md
+```
+
+Each runner records provider, `post_quantum`, Python + library versions, platform,
+source revision and workload settings. The research suites are enabled per-process
+via `PQ_UPI_RESEARCH_SUITES=1`. A missing real provider is a hard error, never a
+silent simulated fallback. Raw results and the comparison table are under
+[`research/results/`](research/results/).
+
+**Measured bottlenecks (baseline only — no optimisations applied):** classical→PQC
+cost is dominated by server-side pure-Python ML-DSA (per-payment op counts verified
+in [`research/OPERATION_COUNTS.md`](research/OPERATION_COUNTS.md)); over HTTP, a fixed
+~250 ms Windows-loopback fresh-connection setup per payment (the switch opens a new
+bank client each time) dominates absolute latency, independent of suite. See
+`research/METHODOLOGY.md` §6.
+
+**Four-way baseline (provider × connection-mode).** A controlled 2×2 experiment —
+pure-Python/liboqs × fresh/reused switch→bank connections — across all five suites.
+The switch exposes `SWITCH_BANK_CONN_MODE` (`fresh` default, `reused`), reused owns
+one long-lived client per process; reuse is proven at the OS socket level. Measured:
+on Windows loopback reused connections cut low-load latency 22× for Classical down
+to ~1.5–1.8× for PQC/hybrid. Run it with `python scripts/run_four_way.py`; see
+[`research/results/four_way_baseline/REPORT.md`](research/results/four_way_baseline/REPORT.md).
+
+**All four conditions (native liboqs included).** Native liboqs cannot be built on
+the Windows host (no 64-bit toolchain), so the full A/B/C/D matrix runs in **WSL**:
+`scripts/build_liboqs_wsl.sh` → `scripts/setup_native_wsl.sh` → `scripts/run_four_way_wsl.sh`.
+There, the **provider** effect dominates — native liboqs is **~10–14× faster** than
+pure-Python for PQC/hybrid (and the Classical control is unchanged, ~1×) — while the
+**connection** effect is a small, near-constant ~10 ms on Linux (the ~250 ms was
+Windows-loopback-specific). Correctness passes under both real providers (incl.
+pure↔liboqs interop). Recommended backend baseline: **native + reused**. See
+[`research/results/four_way_native/REPORT.md`](research/results/four_way_native/REPORT.md).
+
 ## The console
 
 The UI is not a mock. The browser generates its own composite device key,

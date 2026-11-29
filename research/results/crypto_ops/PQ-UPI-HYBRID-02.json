@@ -1,0 +1,79 @@
+{
+  "suite": {
+    "suite_id": "PQ-UPI-HYBRID-02",
+    "kem": "X25519 + ML-KEM-1024",
+    "sig": "ECDSA-P256 + ML-DSA-87",
+    "kdf": "HKDF-SHA384",
+    "aead": "AES-256-GCM",
+    "post_quantum": true
+  },
+  "provider": "pure-python",
+  "post_quantum": true,
+  "iterations": 200,
+  "timings": [
+    {
+      "operation": "hybrid KEM  keygen",
+      "mean_us": 5563.5,
+      "median_us": 5484.2,
+      "p95_us": 6157.0
+    },
+    {
+      "operation": "hybrid KEM  encaps",
+      "mean_us": 6933.9,
+      "median_us": 6856.1,
+      "p95_us": 7405.3
+    },
+    {
+      "operation": "hybrid KEM  decaps",
+      "mean_us": 8903.5,
+      "median_us": 8853.9,
+      "p95_us": 9343.2
+    },
+    {
+      "operation": "composite   keygen",
+      "mean_us": 16921.7,
+      "median_us": 16687.9,
+      "p95_us": 18095.2
+    },
+    {
+      "operation": "composite   sign",
+      "mean_us": 81266.1,
+      "median_us": 64173.5,
+      "p95_us": 199063.9
+    },
+    {
+      "operation": "composite   verify",
+      "mean_us": 19242.1,
+      "median_us": 19180.1,
+      "p95_us": 19780.3
+    },
+    {
+      "operation": "X25519      kex",
+      "mean_us": 66.7,
+      "median_us": 66.2,
+      "p95_us": 70.5
+    },
+    {
+      "operation": "ECDSA-P256  sign",
+      "mean_us": 25.7,
+      "median_us": 25.3,
+      "p95_us": 27.0
+    },
+    {
+      "operation": "ECDSA-P256  verify",
+      "mean_us": 61.3,
+      "median_us": 60.3,
+      "p95_us": 66.6
+    }
+  ],
+  "sizes_bytes": {
+    "hybrid KEM public key": 1608,
+    "hybrid KEM encapsulation": 1608,
+    "composite public key": 2633,
+    "composite signature": 4705,
+    "classical X25519 pubkey": 32,
+    "classical ECDSA sig (DER)": 71
+  },
+  "signature_blowup_x": 66.3,
+  "encapsulation_blowup_x": 50.2
+}

@@ -107,3 +107,18 @@ def test_higher_strength_suite_produces_larger_artifacts(provider):
     sig1 = pq.CompositeKeyPair(provider, s1).sign(s1, "D", b"m")
     sig2 = pq.CompositeKeyPair(provider, s2).sign(s2, "D", b"m")
     assert len(sig2) > len(sig1)
+
+@pytest.mark.parametrize("classical", [True, False])
+def test_single_family_suite_requires_its_signature_and_rejects_extra_fields(provider, classical):
+    suite = pq.CryptoSuite("comparison", "ML-KEM-768", "ML-DSA-65",
+                           classical=classical, pq=not classical)
+    signer = pq.CompositeKeyPair(provider, suite)
+    signature = signer.sign(suite, "PAY", b"payment")
+    assert pq.composite_verify(provider, signer.public_key, suite, "PAY", b"payment", signature)
+    assert not pq.composite_verify(provider, signer.public_key, suite, "PAY", b"other", signature)
+    parts = pq._parse_exact(signature, 2)
+    unused = 1 if classical else 0
+    assert parts[unused] == b""
+    parts[unused] = b"extra"
+    assert not pq.composite_verify(provider, signer.public_key, suite, "PAY", b"payment",
+                                   pq._lp(parts[0]) + pq._lp(parts[1]))

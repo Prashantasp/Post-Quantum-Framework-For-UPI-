@@ -1,0 +1,85 @@
+{
+  "benchmark": "http-across-running-services",
+  "suite": "PQ-UPI-HYBRID-02",
+  "load_model": "closed-loop concurrency",
+  "client_connection_reuse": true,
+  "switch_bank_conn_mode": "reused",
+  "colocated": true,
+  "note": "services + load generator share this laptop and compete for CPU",
+  "suite_id": "PQ-UPI-HYBRID-02",
+  "service_provider": "pure-python",
+  "service_post_quantum": true,
+  "client_provider": "pure-python",
+  "client_post_quantum": true,
+  "setup_ms": 230.836,
+  "client_crypto": "device-side signing/wrapping is pre-computed single-threaded in setup and EXCLUDED from measured latency; see the in-process and crypto-op benchmarks for client crypto cost",
+  "warmup_payments": 5,
+  "workload": {
+    "count": 20,
+    "concurrency": 1,
+    "rate": 50.0,
+    "duration_s": 10.0,
+    "amount_paise": 1,
+    "payload_pad_bytes": 0,
+    "timeout_s": 10.0,
+    "deadline_ms": 1000.0
+  },
+  "repetitions": [
+    {
+      "offered": 20,
+      "admitted": 20,
+      "successful": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "unresolved": 0,
+      "retries": 0,
+      "duplicates": 0,
+      "wall_seconds": 6.6271,
+      "throughput_success_tps": 3.02,
+      "latency_ms_successful": {
+        "p50": 329.686,
+        "p95": 427.743,
+        "p99": 476.17,
+        "max": 476.17,
+        "mean": 330.961
+      },
+      "latency_ms_all_responded": {
+        "p50": 329.686,
+        "p95": 427.743,
+        "p99": 476.17,
+        "max": 476.17,
+        "mean": 330.961
+      },
+      "non_success_reasons": null,
+      "deadline_misses": 0,
+      "deadline_denominator_successful": 20,
+      "request_bytes_median": 8771.0,
+      "response_bytes_median": 13098.0,
+      "bytes_definition": "length of the JSON request/response body the client sent/received, excluding HTTP headers and TCP/TLS framing",
+      "resources": {
+        "service_cpu_percent_mean": 98.7,
+        "service_cpu_percent_peak": 103.1,
+        "service_rss_peak_mb": 221.0,
+        "note": "CPU% summed across the uvicorn service tree (parent + children, can exceed 100% across cores); RSS is Python-process working set, NOT native-library or Cortex-M memory. Services share the laptop with the load generator and compete for CPU."
+      },
+      "prebuild_ms": 1264.1
+    }
+  ],
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "processor": "",
+    "cpu_count": 16,
+    "source_revision": "6614eeb-dirty",
+    "dependencies": {
+      "kyber-py": "1.2.0",
+      "dilithium-py": "1.4.0",
+      "cryptography": "50.0.0",
+      "httpx": "0.28.1",
+      "fastapi": "0.141.1",
+      "uvicorn": "0.54.0",
+      "psutil": "7.2.2"
+    },
+    "cpu_mem_method": "psutil, service process tree"
+  }
+}

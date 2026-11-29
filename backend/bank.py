@@ -107,7 +107,7 @@ def bank_keys() -> BankKeys:
         verify_fingerprint=SIGNER.public_key.fingerprint,
         suite_id=SUITE.suite_id,
         provider=provider.name,
-        post_quantum=provider.is_post_quantum,
+        post_quantum=SUITE.pq and provider.is_post_quantum,
     )
 
 
@@ -269,7 +269,7 @@ def health() -> dict:
         "role": ROLE,
         "version": config.PROTOCOL_VERSION,
         "provider": provider.name,
-        "post_quantum": provider.is_post_quantum,
+        "post_quantum": SUITE.pq and provider.is_post_quantum,
         "suite": SUITE.suite_id,
         "accounts": len(LEDGER.snapshot()),
     }
