@@ -9,7 +9,7 @@ device.** This is a distinct result set from the Python/liboqs backend numbers
 
 ## Devices
 
-Four physical devices, five samples (the Realme 11 Pro was measured twice) —
+Five physical devices, six samples (the Realme 11 Pro was measured twice) —
 spanning budget → mid-range → flagship SoCs:
 
 | File | Device | SoC | RAM | Android | Browser |
@@ -17,8 +17,9 @@ spanning budget → mid-range → flagship SoCs:
 | `vivo-y51a.json` | Vivo Y51A | Snapdragon 662 (**budget**) | 6 GB | 13 | Chrome 158 |
 | `realme-11-pro-run1.json` | Realme 11 Pro (RMX3771) — run 1 | MediaTek Dimensity 7050 (mid-range) | 8 GB | 13 | Chrome 158 |
 | `realme-11-pro-run2.json` | Realme 11 Pro (RMX3771) — run 2 | MediaTek Dimensity 7050 (mid-range) | 8 GB | 13 | Chrome 158 |
-| `iqoo-neo7-pro.json` | iQOO Neo 7 Pro (I2217) | Snapdragon 8+ Gen 1 (**flagship**) | 8 GB (+8 virtual) | 16 | Chrome 158 |
 | `motorola-edge-40-neo.json` | Motorola Edge 40 Neo | "Snapdragon" per operator — **likely MediaTek Dimensity 7030, verify** | 8 GB | 14 | Chrome 158 |
+| `iqoo-neo7-pro.json` | iQOO Neo 7 Pro (I2217) | Snapdragon 8+ Gen 1 (**flagship**) | 8 GB (+8 virtual) | 16 | Chrome 158 |
+| `samsung-s23.json` | Samsung Galaxy S23 | Snapdragon 8 Gen 2 for Galaxy (**flagship**) | 8 GB | 17 | Chrome 158 |
 
 *Chrome's reduced user-agent freezes the platform to "Android 10; K" regardless of
 the real OS and hides the model, so these are labelled by hand. All were Chrome 158
@@ -37,13 +38,14 @@ Per-payment device crypto (composite sign + hybrid-KEM wrap), per sample:
 | Vivo Y51A | budget (SD 662) | ~101 ms* | ~43 ms |
 | Realme 11 Pro — run 1 | mid (Dimensity 7050) | ~14.2 ms | ~24.0 ms |
 | Realme 11 Pro — run 2 | mid (Dimensity 7050) | ~8.4 ms | ~10.8 ms |
-| iQOO Neo 7 Pro | flagship (SD 8+ Gen 1) | ~13.6 ms | ~8.1 ms |
 | Motorola Edge 40 Neo | mid | ~16.1 ms | ~20.5 ms |
+| iQOO Neo 7 Pro | flagship (SD 8+ Gen 1) | ~13.6 ms | ~8.1 ms |
+| Samsung Galaxy S23 | flagship (SD 8 Gen 2) | ~10.4 ms | ~8.4 ms |
 
 *\*Vivo 768 is inflated by its single-sample cold sign (89 ms, iters=1); its more
 stable 1024 figure (~43 ms) is the better budget-tier estimate.*
 
-**Across four real Android phones (budget → flagship), the device-side
+**Across five real Android phones (budget → flagship), the device-side
 post-quantum payment crypto is ~8–24 ms on mid-range/flagship and ~40–100 ms on a
 budget Snapdragon 662** — still within a payment UX budget even at the low end.
 
