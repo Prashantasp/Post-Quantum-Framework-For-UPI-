@@ -9,12 +9,13 @@ device.** This is a distinct result set from the Python/liboqs backend numbers
 
 ## Devices
 
-Five physical devices, six samples (the Realme 11 Pro was measured twice) —
-spanning budget → mid-range → flagship SoCs:
+Five physical devices, seven samples (the Realme 11 Pro and Vivo Y51A were each
+measured twice) — spanning budget → mid-range → flagship SoCs:
 
 | File | Device | SoC | RAM | Android | Browser |
 |---|---|---|---|---|---|
-| `vivo-y51a.json` | Vivo Y51A | Snapdragon 662 (**budget**) | 6 GB | 13 | Chrome 158 |
+| `vivo-y51a.json` | Vivo Y51A — run 1 | Snapdragon 662 (**budget**) | 6 GB | 13 | Chrome 158 |
+| `vivo-y51a-run2.json` | Vivo Y51A — run 2 | Snapdragon 662 (**budget**) | 6 GB | 13 | Chrome 158 |
 | `realme-11-pro-run1.json` | Realme 11 Pro (RMX3771) — run 1 | MediaTek Dimensity 7050 (mid-range) | 8 GB | 13 | Chrome 158 |
 | `realme-11-pro-run2.json` | Realme 11 Pro (RMX3771) — run 2 | MediaTek Dimensity 7050 (mid-range) | 8 GB | 13 | Chrome 158 |
 | `motorola-edge-40-neo.json` | Motorola Edge 40 Neo | "Snapdragon" per operator — **likely MediaTek Dimensity 7030, verify** | 8 GB | 14 | Chrome 158 |

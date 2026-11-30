@@ -1,0 +1,47 @@
+{
+  "benchmark": "on-device client crypto (browser, @noble/post-quantum)",
+  "note": "Vivo Y51A, run 2 (same budget Snapdragon 662 device as vivo-y51a.json). The 1024/87 ops are notably slower/noisier than run 1 (composite sign 64.6ms vs 35.7ms; ML-DSA sign 43.9ms vs 36.8ms) -- consistent with thermal throttling on a budget SoC after repeated runs, plus iters=1 single-sample noise. Numbers exported by the page and pasted by the operator; nothing retrieved from the device.",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    "device": "Vivo Y51A, run 2",
+    "soc": "Qualcomm Snapdragon 662 (SM6115 / SDM662, 2.0 GHz octa-core) - budget",
+    "ram_gb": 6,
+    "android_version": "13 (Chrome reduced-UA freezes it to 'Android 10')",
+    "cores": 8,
+    "deviceMemoryGB": null,
+    "runtime": "@noble/post-quantum (browser JavaScript)",
+    "clock": "performance.now() (monotonic, on-device)",
+    "measuredAt": "2026-11-30T15:03:33.867Z",
+    "transport": "Wi-Fi LAN to laptop dev server (page only; crypto ran fully on the phone)",
+    "reps": "1 run; adaptive batched timing per operation (iters = inner batch size)"
+  },
+  "results": [
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "ML-KEM", "operation": "keygen", "median_ms": 2.369, "p95_ms": 2.450, "iters": 16},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "ML-KEM", "operation": "encapsulate", "median_ms": 2.800, "p95_ms": 2.925, "iters": 4},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "ML-KEM", "operation": "decapsulate", "median_ms": 3.262, "p95_ms": 3.475, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "ML-DSA", "operation": "keygen", "median_ms": 8.750, "p95_ms": 9.500, "iters": 4},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "ML-DSA", "operation": "sign", "median_ms": 27.700, "p95_ms": 29.900, "iters": 1},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "ML-DSA", "operation": "verify", "median_ms": 17.025, "p95_ms": 17.800, "iters": 4},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "classical", "operation": "X25519 keygen+exchange", "median_ms": 3.850, "p95_ms": 4.038, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "classical", "operation": "ECDSA-P256 sign", "median_ms": 2.975, "p95_ms": 3.338, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "classical", "operation": "ECDSA-P256 verify", "median_ms": 8.600, "p95_ms": 8.900, "iters": 4},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "per_payment", "operation": "composite sign (device)", "median_ms": 41.400, "p95_ms": 44.200, "iters": 1, "caveat": "iters=1 noisy"},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "per_payment", "operation": "composite verify", "median_ms": 26.100, "p95_ms": 28.400, "iters": 1},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "per_payment", "operation": "hybrid KEM encaps (wrap key)", "median_ms": 6.525, "p95_ms": 7.075, "iters": 4},
+    {"suite": "PQ-UPI-HYBRID-01", "params": "768/65", "group": "setup", "operation": "device keypair gen (one-time)", "median_ms": 9.750, "p95_ms": 10.525, "iters": 4},
+
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "ML-KEM", "operation": "keygen", "median_ms": 3.550, "p95_ms": 4.362, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "ML-KEM", "operation": "encapsulate", "median_ms": 4.350, "p95_ms": 4.737, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "ML-KEM", "operation": "decapsulate", "median_ms": 5.075, "p95_ms": 5.312, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "ML-DSA", "operation": "keygen", "median_ms": 15.150, "p95_ms": 16.850, "iters": 2},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "ML-DSA", "operation": "sign", "median_ms": 43.900, "p95_ms": 85.000, "iters": 1, "caveat": "iters=1, thermal/noise"},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "ML-DSA", "operation": "verify", "median_ms": 33.100, "p95_ms": 63.900, "iters": 1, "caveat": "iters=1, thermal/noise"},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "classical", "operation": "X25519 keygen+exchange", "median_ms": 4.012, "p95_ms": 4.425, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "classical", "operation": "ECDSA-P256 sign", "median_ms": 4.075, "p95_ms": 4.812, "iters": 8},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "classical", "operation": "ECDSA-P256 verify", "median_ms": 9.450, "p95_ms": 10.550, "iters": 4},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "per_payment", "operation": "composite sign (device)", "median_ms": 64.600, "p95_ms": 113.300, "iters": 1, "caveat": "iters=1, thermal/noise"},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "per_payment", "operation": "composite verify", "median_ms": 43.800, "p95_ms": 48.100, "iters": 1},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "per_payment", "operation": "hybrid KEM encaps (wrap key)", "median_ms": 16.100, "p95_ms": 20.100, "iters": 1},
+    {"suite": "PQ-UPI-HYBRID-02", "params": "1024/87", "group": "setup", "operation": "device keypair gen (one-time)", "median_ms": 31.300, "p95_ms": 33.200, "iters": 1}
+  ]
+}
