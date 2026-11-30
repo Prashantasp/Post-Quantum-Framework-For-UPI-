@@ -9,10 +9,12 @@ device.** This is a distinct result set from the Python/liboqs backend numbers
 
 ## Devices
 
-Three physical devices, four samples (the Realme 11 Pro was measured twice):
+Four physical devices, five samples (the Realme 11 Pro was measured twice) —
+spanning budget → mid-range → flagship SoCs:
 
 | File | Device | SoC | RAM | Android | Browser |
 |---|---|---|---|---|---|
+| `vivo-y51a.json` | Vivo Y51A | Snapdragon 662 (**budget**) | 6 GB | 13 | Chrome 158 |
 | `realme-11-pro-run1.json` | Realme 11 Pro (RMX3771) — run 1 | MediaTek Dimensity 7050 (mid-range) | 8 GB | 13 | Chrome 158 |
 | `realme-11-pro-run2.json` | Realme 11 Pro (RMX3771) — run 2 | MediaTek Dimensity 7050 (mid-range) | 8 GB | 13 | Chrome 158 |
 | `iqoo-neo7-pro.json` | iQOO Neo 7 Pro (I2217) | Snapdragon 8+ Gen 1 (**flagship**) | 8 GB (+8 virtual) | 16 | Chrome 158 |
@@ -30,15 +32,20 @@ encaps** (X25519 + ML-KEM + HKDF). Device keygen is one-time at registration.
 
 Per-payment device crypto (composite sign + hybrid-KEM wrap), per sample:
 
-| Device | 768/65 | 1024/87 |
-|---|---|---|
-| Realme 11 Pro — run 1 | ~14.2 ms | ~24.0 ms |
-| Realme 11 Pro — run 2 | ~8.4 ms | ~10.8 ms |
-| iQOO Neo 7 Pro (SD8+ Gen 1) | ~13.6 ms | ~8.1 ms |
-| Motorola Edge 40 Neo | ~16.1 ms | ~20.5 ms |
+| Device | SoC tier | 768/65 | 1024/87 |
+|---|---|---|---|
+| Vivo Y51A | budget (SD 662) | ~101 ms* | ~43 ms |
+| Realme 11 Pro — run 1 | mid (Dimensity 7050) | ~14.2 ms | ~24.0 ms |
+| Realme 11 Pro — run 2 | mid (Dimensity 7050) | ~8.4 ms | ~10.8 ms |
+| iQOO Neo 7 Pro | flagship (SD 8+ Gen 1) | ~13.6 ms | ~8.1 ms |
+| Motorola Edge 40 Neo | mid | ~16.1 ms | ~20.5 ms |
 
-**Across three real Android phones, the full device-side post-quantum payment
-crypto is ~8–24 ms** — comfortably within a payment UX budget.
+*\*Vivo 768 is inflated by its single-sample cold sign (89 ms, iters=1); its more
+stable 1024 figure (~43 ms) is the better budget-tier estimate.*
+
+**Across four real Android phones (budget → flagship), the device-side
+post-quantum payment crypto is ~8–24 ms on mid-range/flagship and ~40–100 ms on a
+budget Snapdragon 662** — still within a payment UX budget even at the low end.
 
 **Caveat on ranking the phones:** the per-payment total is dominated by the
 **composite-sign** op, which is single-run-noisy (rejection sampling + cold-JIT on
