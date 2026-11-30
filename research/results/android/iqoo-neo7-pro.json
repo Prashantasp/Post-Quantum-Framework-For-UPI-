@@ -1,9 +1,12 @@
 {
   "benchmark": "on-device client crypto (browser, @noble/post-quantum)",
-  "note": "Handset B, second run (operator re-ran after the clipboard fix; clean JSON export with iters). UA identical to the other Android 10 / Chrome 158 / 8-core runs. Numbers exported by the page and pasted by the operator; nothing retrieved from the device. If this was actually a different phone, relabel accordingly.",
+  "note": "Handset C — iQOO Neo 7 Pro (flagship Snapdragon 8+ Gen 1), a different phone from the Realme 11 Pro (handsets A/B). Clean JSON export with iters (measured 20:49). Numbers exported by the page and pasted by the operator; nothing retrieved from the device.",
   "environment": {
     "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
-    "device": "handset B, run 2 (operator-identified)",
+    "device": "iQOO Neo 7 Pro (I2217)",
+    "soc": "Qualcomm Snapdragon 8+ Gen 1 (3.0 GHz octa-core)",
+    "ram_gb": "8 + 8 (8 GB physical + 8 GB virtual/extended)",
+    "android_version": "16 (Chrome reduced-UA freezes it to 'Android 10')",
     "cores": 8,
     "deviceMemoryGB": null,
     "runtime": "@noble/post-quantum (browser JavaScript)",

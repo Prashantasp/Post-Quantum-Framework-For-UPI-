@@ -1,9 +1,12 @@
 {
   "benchmark": "on-device client crypto (browser, @noble/post-quantum)",
-  "note": "Fourth Android sample (operator-collected). Android 10 / Chrome 158 / 8-core; UA-indistinguishable from the other samples (Chrome reduced-UA). On the slower side; composite-sign iters=2 so that op is noisy this run. Numbers exported by the page and pasted by the operator; nothing retrieved from the device.",
+  "note": "Handset D — Motorola Edge 40 Neo, a different phone (measured 20:52). composite-sign iters=2 so that op is noisy this run. Numbers exported by the page and pasted by the operator; nothing retrieved from the device.",
   "environment": {
     "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
-    "device": "Android 10 / Chrome 158 / 8-core sample #4 (operator-collected)",
+    "device": "Motorola Edge 40 Neo",
+    "soc": "operator reported 'Snapdragon'; the Motorola Edge 40 Neo ships with MediaTek Dimensity 7030 -- VERIFY the exact SoC",
+    "ram_gb": 8,
+    "android_version": "14",
     "cores": 8,
     "deviceMemoryGB": null,
     "runtime": "@noble/post-quantum (browser JavaScript)",

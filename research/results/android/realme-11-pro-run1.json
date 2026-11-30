@@ -3,7 +3,10 @@
   "note": "Device/customer-side cryptography measured in the phone's own browser via frontend/app/bench. Runtime is JavaScript (@noble), NOT the Python/liboqs backend providers, and is kept separate from them. Numbers were read off the phone screen and pasted by the operator; nothing was retrieved from the device.",
   "environment": {
     "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
-    "device": "Realme RMX3771 (per adb; Chrome reduced-UA reports only 'Android 10; K')",
+    "device": "Realme 11 Pro (RMX3771)",
+    "soc": "MediaTek Dimensity 7050",
+    "ram_gb": 8,
+    "android_version": "13 (Chrome reduced-UA freezes it to 'Android 10')",
     "cores": 8,
     "deviceMemoryGB": null,
     "runtime": "@noble/post-quantum (browser JavaScript)",

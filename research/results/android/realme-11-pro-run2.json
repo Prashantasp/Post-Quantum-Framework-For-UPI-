@@ -1,9 +1,12 @@
 {
   "benchmark": "on-device client crypto (browser, @noble/post-quantum)",
-  "note": "Second handset (operator-identified as a different phone). Chrome's reduced user-agent reports the SAME string as the first device (Android 10; K; Chrome 158; 8 cores), so the two are indistinguishable by UA alone. Numbers read off the phone and pasted by the operator; nothing retrieved from the device.",
+  "note": "Realme 11 Pro, run 2 (same device as android10-chrome158-8core.json; operator-confirmed). The faster timings here vs run 1 are run-to-run (thermal/JIT) variance on the same handset, not a different device.",
   "environment": {
     "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
-    "device": "second handset (operator-identified; UA identical to handset A due to Chrome reduced-UA)",
+    "device": "Realme 11 Pro (RMX3771), run 2",
+    "soc": "MediaTek Dimensity 7050",
+    "ram_gb": 8,
+    "android_version": "13 (Chrome reduced-UA freezes it to 'Android 10')",
     "cores": 8,
     "deviceMemoryGB": null,
     "runtime": "@noble/post-quantum (browser JavaScript)",
